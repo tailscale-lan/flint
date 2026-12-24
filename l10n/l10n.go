@@ -19,10 +19,20 @@ var ruStrings []byte
 //go:embed ru.lproj/Localizable.stringsdict
 var ruPlurals []byte
 
+//go:embed zh-Hans.lproj/Localizable.strings
+var zhHansStrings []byte
+
+//go:embed zh-Hans.lproj/Localizable.stringsdict
+var zhHansPlurals []byte
+
 var (
 	ru        = parseStrings(ruStrings)
-	ruForms   = parsePlurals(ruPlurals)
-	languages = map[string]map[string]string{"ru": ru}
+	zhHans    = parseStrings(zhHansStrings)
+	languages = map[string]map[string]string{"ru": ru, "zh-Hans": zhHans}
+	plurals   = map[string]map[string]map[string]string{
+		"ru":      parsePlurals(ruPlurals),
+		"zh-Hans": parsePlurals(zhHansPlurals),
+	}
 )
 
 // T returns the text for key in lang, the key itself when there is none.
@@ -40,14 +50,44 @@ func F(lang, key string, args ...any) string {
 
 // N formats a key whose words follow a count, such as "%d servers".
 func N(lang, key string, n int) string {
-	if lang == "ru" {
-		if forms, ok := ruForms[key]; ok {
-			if s, ok := forms[russianForm(n)]; ok {
-				return fmt.Sprintf(Go(s), n)
-			}
+	if forms, ok := plurals[lang][key]; ok {
+		// Chinese has one form for every count.
+		form := "other"
+		if lang == "ru" {
+			form = russianForm(n)
+		}
+		if s, ok := forms[form]; ok {
+			return fmt.Sprintf(Go(s), n)
 		}
 	}
 	return F(lang, key, n)
+}
+
+// Locale names the language of a POSIX locale such as zh_CN.UTF-8, as the
+// files name it: "en" when the apps do not speak it. Traditional Chinese is
+// not Simplified and has no files.
+func Locale(name string) string {
+	name, _, _ = strings.Cut(name, ".")
+	name, _, _ = strings.Cut(name, "@")
+	parts := strings.FieldsFunc(name, func(r rune) bool { return r == '_' || r == '-' })
+	if len(parts) == 0 {
+		return "en"
+	}
+	switch strings.ToLower(parts[0]) {
+	case "ru":
+		return "ru"
+	case "zh":
+		for _, part := range parts[1:] {
+			switch strings.ToLower(part) {
+			case "hans":
+				return "zh-Hans"
+			case "hant", "tw", "hk", "mo":
+				return "en"
+			}
+		}
+		return "zh-Hans"
+	}
+	return "en"
 }
 
 // Go turns the specifiers of a strings file into those of fmt.

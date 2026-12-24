@@ -172,7 +172,8 @@ menu of Windows and Linux (`internal/tray`).
   then remove the helper the package installed.
 - `macos` — the AppKit app, a Swift package that links the bridge.
 - `l10n` — the strings of every app, keyed by their English text, in the
-  macOS formats; `ru.lproj` holds the Russian. The Windows parts read the same
+  macOS formats; `ru.lproj` holds the Russian, `zh-Hans.lproj` the
+  Simplified Chinese (the engine's messages are in `internal/say`). The Windows parts read the same
   files, and the Linux window carries them as resources.
 - `assets` — the app icons (`icon-1024.png` and `icon-pirate-1024.png`).
 

@@ -82,7 +82,7 @@ endif
 	plutil -replace CFBundleIconFile -string "$(APP_ICON)" "$(APP_BUNDLE)/Contents/Info.plist"
 	plutil -replace CFBundleShortVersionString -string $(SHORT) "$(APP_BUNDLE)/Contents/Info.plist"
 	plutil -replace CFBundleVersion -string $(BUILD) "$(APP_BUNDLE)/Contents/Info.plist"
-	cp -R "$(APP_ICON_SRC)" macos/Resources/PirateIcon.png l10n/en.lproj l10n/ru.lproj "$(APP_BUNDLE)/Contents/Resources/"
+	cp -R "$(APP_ICON_SRC)" macos/Resources/PirateIcon.png l10n/en.lproj l10n/ru.lproj l10n/zh-Hans.lproj "$(APP_BUNDLE)/Contents/Resources/"
 	codesign --force --deep --sign - "$(APP_BUNDLE)"
 
 app-dev:

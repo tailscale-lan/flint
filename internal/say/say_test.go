@@ -66,19 +66,21 @@ func formats(t *testing.T) map[string]string {
 	return found
 }
 
-func TestEveryMessageIsInRussian(t *testing.T) {
+func TestEveryMessageIsTranslated(t *testing.T) {
 	used := formats(t)
 	if len(used) < 50 {
 		t.Fatalf("found only %d messages: the search is broken", len(used))
 	}
-	for text, where := range used {
-		if _, ok := ru[text]; !ok {
-			t.Errorf("%s: no Russian for %q", where, text)
+	for lang, catalog := range catalogs {
+		for text, where := range used {
+			if _, ok := catalog[text]; !ok {
+				t.Errorf("%s: no %s for %q", where, lang, text)
+			}
 		}
-	}
-	for text := range ru {
-		if _, ok := used[text]; !ok {
-			t.Errorf("the Russian for %q is for a message nothing makes", text)
+		for text := range catalog {
+			if _, ok := used[text]; !ok {
+				t.Errorf("the %s for %q is for a message nothing makes", lang, text)
+			}
 		}
 	}
 }
@@ -86,21 +88,23 @@ func TestEveryMessageIsInRussian(t *testing.T) {
 var verb = regexp.MustCompile(`%(\[\d+\])?[-+# 0]*\d*(\.\d+)?[a-zA-Z%]`)
 
 func TestTranslationsTakeTheSameArguments(t *testing.T) {
-	for en, text := range ru {
-		// Arguments of the kinds the English takes.
-		var args []any
-		for _, v := range verb.FindAllString(en, -1) {
-			switch {
-			case v == "%%":
-			case strings.HasSuffix(v, "d"):
-				args = append(args, 1)
-			default:
-				args = append(args, "x")
+	for lang, catalog := range catalogs {
+		for en, text := range catalog {
+			// Arguments of the kinds the English takes.
+			var args []any
+			for _, v := range verb.FindAllString(en, -1) {
+				switch {
+				case v == "%%":
+				case strings.HasSuffix(v, "d"):
+					args = append(args, 1)
+				default:
+					args = append(args, "x")
+				}
 			}
-		}
-		out := fmt.Sprintf(strings.ReplaceAll(text, "%w", "%v"), args...)
-		if strings.Contains(out, "%!") {
-			t.Errorf("%q: the Russian %q does not take the same arguments: %s", en, text, out)
+			out := fmt.Sprintf(strings.ReplaceAll(text, "%w", "%v"), args...)
+			if strings.Contains(out, "%!") {
+				t.Errorf("%q: the %s %q does not take the same arguments: %s", en, lang, text, out)
+			}
 		}
 	}
 }

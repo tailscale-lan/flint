@@ -26,7 +26,7 @@ make app     # macOS: tools, bridge, Swift build, dist/Flint.app
 
 ## Coding Conventions
 
-- **English everywhere:** Source code, comments, tests, documentation, commit messages, and PRs use English (except `l10n/ru.lproj/` localization strings).
+- **English everywhere:** Source code, comments, tests, documentation, commit messages, and PRs use English (except the translations in `l10n/` and `internal/say`).
 - **Native UIs:** No web views, no cross-platform toolkits. Changes to one app's behavior must be applied to macOS, Windows, and Linux (or noted as an explicit gap).
 - **No dropped fields on import:** An importer must never silently ignore an unknown field; refuse the entry and name the field.
 - **No secrets in code or logs:** Files with credentials use `0600`; tests use made-up hosts and keys.

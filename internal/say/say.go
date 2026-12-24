@@ -77,8 +77,8 @@ func (j *joined) in(lang string) string {
 	return strings.Join(texts, "; ")
 }
 
-// In reads an error in the language lang ("ru", or anything else for
-// English). An error not made here reads as it is.
+// In reads an error in the language lang ("ru", "zh-Hans", or anything
+// else for English). An error not made here reads as it is.
 func In(lang string, err error) string {
 	if err == nil {
 		return ""
@@ -114,7 +114,7 @@ func Text(err error) string {
 	return string(unicode.ToUpper(first)) + text[size:]
 }
 
-var catalogs = map[string]map[string]string{"ru": ru}
+var catalogs = map[string]map[string]string{"ru": ru, "zh-Hans": zhHans}
 
 // Contains reports whether text holds the message made from format, in
 // English or in any language there is a catalog for: the words of the format

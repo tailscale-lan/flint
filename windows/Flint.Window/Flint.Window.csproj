@@ -40,6 +40,8 @@
     <!-- The strings every desktop app shows, shared with macOS. -->
     <EmbeddedResource Include="..\..\l10n\ru.lproj\Localizable.strings" Link="l10n\ru.strings" LogicalName="ru.strings" />
     <EmbeddedResource Include="..\..\l10n\ru.lproj\Localizable.stringsdict" Link="l10n\ru.stringsdict" LogicalName="ru.stringsdict" />
+    <EmbeddedResource Include="..\..\l10n\zh-Hans.lproj\Localizable.strings" Link="l10n\zh-Hans.strings" LogicalName="zh-Hans.strings" />
+    <EmbeddedResource Include="..\..\l10n\zh-Hans.lproj\Localizable.stringsdict" Link="l10n\zh-Hans.stringsdict" LogicalName="zh-Hans.stringsdict" />
     <EmbeddedResource Include="..\..\l10n\en.lproj\Localizable.stringsdict" Link="l10n\en.stringsdict" LogicalName="en.stringsdict" />
     <EmbeddedResource Include="Theme.xaml" LogicalName="Theme.xaml" />
     <EmbeddedResource Include="..\Flint.ico" Link="Flint.ico" LogicalName="Flint.ico" Condition="Exists('..\Flint.ico')" />

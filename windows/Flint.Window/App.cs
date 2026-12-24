@@ -70,7 +70,7 @@ public static class App
 
     static int Run()
     {
-        L.Use(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        L.Use(L.SystemLanguage());
         var pipe = Arg("--pipe") ?? Agent.DefaultPipe();
         var page = Arg("--page");
 

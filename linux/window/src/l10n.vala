@@ -1,5 +1,5 @@
 // The strings of the app, read from the files the macOS app uses as they are:
-// the key is the English text, the Russian file holds the translation. They
+// the key is the English text, the file of a language holds the translation. They
 // are built into the program; the agent says which language to show.
 namespace Flint.L {
     HashTable<string, string>? strings;
@@ -17,7 +17,16 @@ namespace Flint.L {
             if (name == "C" || name == "POSIX" || name.has_prefix ("C.")) {
                 continue;
             }
-            var code = name.split_set ("_.@")[0];
+            var parts = name.split_set ("_.@");
+            var code = parts[0];
+            if (code == "zh") {
+                // Traditional Chinese is not Simplified and has no file.
+                var region = parts.length > 1 ? parts[1] : "";
+                if (region == "TW" || region == "HK" || region == "MO" || region == "Hant") {
+                    return "en";
+                }
+                return "zh-Hans";
+            }
             if (code.length >= 2) {
                 return code;
             }
@@ -33,8 +42,9 @@ namespace Flint.L {
             return false;
         }
         lang = want;
-        strings = want == "ru" ? parse_strings (read ("ru.strings")) : new HashTable<string, string> (str_hash, str_equal);
-        plurals = parse_plurals (read (want == "ru" ? "ru.stringsdict" : "en.stringsdict"));
+        var translated = want == "ru" || want == "zh-Hans";
+        strings = translated ? parse_strings (read (want + ".strings")) : new HashTable<string, string> (str_hash, str_equal);
+        plurals = parse_plurals (read ((translated ? want : "en") + ".stringsdict"));
         return true;
     }
 

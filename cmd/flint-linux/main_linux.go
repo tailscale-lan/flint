@@ -30,6 +30,7 @@ import (
 	"github.com/oviron/flint/internal/say"
 	"github.com/oviron/flint/internal/store"
 	"github.com/oviron/flint/internal/telemetry/crash"
+	"github.com/oviron/flint/l10n"
 )
 
 // appID names the app to the desktop: its .desktop file, icon and window.
@@ -192,10 +193,7 @@ func language() string {
 			if v == "" {
 				continue
 			}
-			if strings.HasPrefix(v, "ru") {
-				return "ru"
-			}
-			return "en"
+			return l10n.Locale(v)
 		}
 	}
 	return "en"

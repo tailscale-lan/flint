@@ -152,6 +152,12 @@ func language() string {
 	if id&0x3ff == 0x19 {
 		return "ru"
 	}
+	// Chinese by region: Simplified itself, China and Singapore. The others
+	// write Traditional.
+	switch id & 0xffff {
+	case 0x0004, 0x0804, 0x1004:
+		return "zh-Hans"
+	}
 	return "en"
 }
 

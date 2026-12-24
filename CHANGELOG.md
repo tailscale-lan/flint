@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+Simplified Chinese, a policy for each country, and `full` as the built-in core.
+
+- All systems: the apps are in Simplified Chinese when the system is, the engine's messages included. The Windows installer stays in English and Russian.
 - All systems: a built-in policy for each country of Anywhere's country bypass: the UAE, Belarus, China, Cuba, Iran, Russia, Saudi Arabia, Turkey and Vietnam (`cn-direct` and so on). Local addresses, the country's zones, its known sites and its addresses go directly, the rest through the server. **Russia direct** now takes the `.su`, `.moscow`, `.tatar` and other zones and addresses in Russia too.
 - All systems: XHTTP servers with a separate download (`downloadSettings`) import, and the settings only a server reads, such as `scStreamUpServerSecs`, no longer refuse a link. Such a server cannot be copied as a link yet.
 - All systems: the built-in core is now `full` (`oviron/mihomo` `v1.19.35-full.5`), which is `compat` plus the fork's Xray client features; `compat` is a download of the release, as `mainline` is. Whoever never chose a core moves to `full`.

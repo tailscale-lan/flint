@@ -39,11 +39,11 @@ public static class Format
         var time = at.ToString(L.Culture.DateTimeFormat.ShortTimePattern, L.Culture);
         if (at.Date == DateTime.Today) return time;
         if (at.Date == DateTime.Today.AddDays(-1)) return L.T("yesterday") + ", " + time;
-        return at.ToString("d MMM", L.Culture) + ", " + time;
+        return at.ToString(L.Lang == "zh-Hans" ? "M月d日" : "d MMM", L.Culture) + ", " + time;
     }
 
     /// A day, as "27 Nov 2026".
-    public static string? Day(long unix) => Local(unix)?.ToString("d MMM yyyy", L.Culture);
+    public static string? Day(long unix) => Local(unix)?.ToString(L.Lang == "zh-Hans" ? "yyyy年M月d日" : "d MMM yyyy", L.Culture);
 
     /// How long ago, as "3 hours ago".
     public static string? Ago(long unix)

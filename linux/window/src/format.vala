@@ -56,6 +56,9 @@ namespace Flint.Fmt {
     /// "27 Nov".
     string day_month (DateTime at) {
         var m = at.get_month () - 1;
+        if (L.current () == "zh-Hans") {
+            return "%d月%d日".printf (m + 1, at.get_day_of_month ());
+        }
         return "%d %s".printf (at.get_day_of_month (), L.current () == "ru" ? MONTHS_RU[m] : MONTHS_EN[m]);
     }
 
@@ -91,7 +94,13 @@ namespace Flint.Fmt {
     /// A day, as "27 Nov 2026".
     public string? day (int64 seconds) {
         var at = local (seconds);
-        return at != null ? "%s %d".printf (day_month (at), at.get_year ()) : null;
+        if (at == null) {
+            return null;
+        }
+        if (L.current () == "zh-Hans") {
+            return "%d年%s".printf (at.get_year (), day_month (at));
+        }
+        return "%s %d".printf (day_month (at), at.get_year ());
     }
 
     /// How long ago, as "3 hours ago".
@@ -177,7 +186,7 @@ namespace Flint.Fmt {
     string translated (string name) {
         if (country_words == null || country_lang != L.current ()) {
             country_lang = L.current ();
-            country_words = catalogue ("/usr/share/locale/%s/LC_MESSAGES/iso_3166-1.mo".printf (country_lang));
+            country_words = catalogue ("/usr/share/locale/%s/LC_MESSAGES/iso_3166-1.mo".printf (country_lang == "zh-Hans" ? "zh_CN" : country_lang));
         }
         var word = country_words.lookup (name);
         if (word == null) {

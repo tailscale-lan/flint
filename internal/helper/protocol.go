@@ -153,8 +153,8 @@ type Request struct {
 	Auth string `json:"auth,omitempty"`
 	// DNS, when not empty, resolves names under the tunnel.
 	DNS string `json:"dns,omitempty"`
-	// Lang is the language the answer's messages are written in: "ru", or
-	// anything else for English.
+	// Lang is the language the answer's messages are written in: "ru", "zh-Hans",
+	// or anything else for English.
 	Lang string `json:"lang,omitempty"`
 	// ID names a connection for OpClose.
 	ID string `json:"id,omitempty"`

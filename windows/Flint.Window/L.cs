@@ -6,7 +6,7 @@ using System.Xml.Linq;
 namespace Flint;
 
 /// The strings of the app, read from the files the macOS app uses as they
-/// are: the key is the English text, the Russian file holds the translation.
+/// are: the key is the English text, the file of a language holds the translation.
 public static class L
 {
     static Dictionary<string, string> strings = new();
@@ -19,17 +19,30 @@ public static class L
     /// The culture dates and numbers are written in.
     public static CultureInfo Culture { get; private set; } = CultureInfo.CurrentUICulture;
 
+    /// The language of the system, as the strings files name it. Traditional
+    /// Chinese is not Simplified and has no file.
+    public static string SystemLanguage()
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        var code = culture.TwoLetterISOLanguageName;
+        if (code != "zh") return code;
+        foreach (var part in culture.Name.Split('-'))
+            if (part is "TW" or "HK" or "MO" or "Hant" or "CHT") return culture.Name.Contains("Hans") ? "zh-Hans" : "en";
+        return "zh-Hans";
+    }
+
     /// Takes the language the agent shows its menu in; the window says the same.
     public static bool Use(string language)
     {
-        if (string.IsNullOrEmpty(language)) language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        if (string.IsNullOrEmpty(language)) language = SystemLanguage();
         if (language == lang) return false;
         lang = language;
-        strings = language == "ru" ? ParseStrings(Read("ru.strings")) : new();
-        plurals = ParsePlurals(Read(language == "ru" ? "ru.stringsdict" : "en.stringsdict"));
+        bool translated = language is "ru" or "zh-Hans";
+        strings = translated ? ParseStrings(Read(language + ".strings")) : new();
+        plurals = ParsePlurals(Read((translated ? language : "en") + ".stringsdict"));
         try
         {
-            Culture = language == "en" || language == CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
+            Culture = language == "en" || language == SystemLanguage()
                 ? CultureInfo.CurrentCulture
                 : CultureInfo.GetCultureInfo(language);
         }

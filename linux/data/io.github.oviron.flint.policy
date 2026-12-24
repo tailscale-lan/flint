@@ -16,8 +16,10 @@
   <action id="io.github.oviron.flint.helper">
     <description>Install or remove the Flint helper</description>
     <description xml:lang="ru">Установка и удаление помощника Flint</description>
+    <description xml:lang="zh_CN">安装或移除 Flint 助手</description>
     <message>Flint needs an administrator to install or remove its helper. The helper runs the tunnel, which sends all traffic of this computer through the server.</message>
     <message xml:lang="ru">Чтобы установить или удалить помощника Flint, нужен администратор. Помощник держит туннель, через который весь трафик компьютера идёт через сервер.</message>
+    <message xml:lang="zh_CN">安装或移除 Flint 助手需要管理员权限。助手负责运行隧道，使这台电脑的所有流量都经过服务器。</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>

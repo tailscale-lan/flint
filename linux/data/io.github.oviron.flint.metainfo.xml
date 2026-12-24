@@ -6,6 +6,7 @@
   <name>Flint</name>
   <summary>Connect through your proxy servers</summary>
   <summary xml:lang="ru">Подключение через ваши прокси-серверы</summary>
+  <summary xml:lang="zh_CN">通过您的代理服务器连接</summary>
   <developer id="io.github.oviron">
     <name>oviron</name>
   </developer>
@@ -18,15 +19,20 @@
       Flint — прокси-клиент на ядре mihomo. Вставьте ссылку или подписку,
       выберите сервер и политику маршрутизации и подключитесь.
     </p>
+    <p xml:lang="zh_CN">Flint 是基于 mihomo 核心的桌面代理客户端。粘贴分享链接或订阅，选择服务器和分流策略，即可连接。</p>
     <p>Three modes:</p>
     <p xml:lang="ru">Три режима:</p>
+    <p xml:lang="zh_CN">三种模式：</p>
     <ul>
       <li>a local HTTP and SOCKS port for the programs that ask for one;</li>
       <li xml:lang="ru">локальный порт HTTP и SOCKS для программ, которые его просят;</li>
+      <li xml:lang="zh_CN">本地 HTTP 和 SOCKS 端口，供需要的程序使用；</li>
       <li>the system proxy of GNOME or KDE Plasma pointed at that port;</li>
       <li xml:lang="ru">системный прокси GNOME или KDE Plasma на этот порт;</li>
+      <li xml:lang="zh_CN">将 GNOME 或 KDE Plasma 的系统代理指向该端口；</li>
       <li>a tunnel for the whole computer, with a guard that keeps traffic from leaving outside it.</li>
       <li xml:lang="ru">туннель для всего компьютера с защитой, которая не выпускает трафик мимо него.</li>
+      <li xml:lang="zh_CN">覆盖整台电脑的隧道，并阻止流量绕过隧道。</li>
     </ul>
   </description>
   <launchable type="desktop-id">io.github.oviron.flint.desktop</launchable>
