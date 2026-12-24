@@ -43,7 +43,7 @@ func copyDir() string { return "/usr/local/libexec/" + build.Slug() }
 // `flintctl helper uninstall` before the files go.
 func cmdHelper(args []string) error {
 	if len(args) == 0 || (args[0] != "install" && args[0] != "uninstall") {
-		return errors.New("usage: sudo flintctl helper install [-uid UID] [-core-dir DIR -core-line LINE] | uninstall")
+		return errors.New("usage: sudo flintctl helper install [-uid UID] [[-core-dir DIR] -core-line LINE] | uninstall")
 	}
 	flags := flag.NewFlagSet("helper", flag.ContinueOnError)
 	uidFlag := flags.Int("uid", 0, "the user the helper serves, when neither pkexec nor sudo says it")

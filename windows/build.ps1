@@ -94,6 +94,16 @@ try {
         # The same tags as CORE_TAGS in the Makefile.
         go build -tags no_easytier,no_zerotier -trimpath -ldflags $ldflags -o "$out\flint-core.exe" ./cmd/flint-core
         if ($LASTEXITCODE -ne 0) { throw 'flint-core.exe did not build' }
+        # The other lines of the core come with a release as downloads; a copy
+        # built by hand carries them.
+        Remove-Item "$out\flint-core-*.exe" -ErrorAction SilentlyContinue
+        if ($Channel -ne 'release') {
+            foreach ($mod in Get-ChildItem 'internal\cores\lines\*.mod') {
+                $line = $mod.BaseName
+                go build "-modfile=internal/cores/lines/$line.mod" -tags no_easytier,no_zerotier -trimpath -ldflags $ldflags -o "$out\flint-core-$line.exe" ./cmd/flint-core
+                if ($LASTEXITCODE -ne 0) { throw "the $line core did not build" }
+            }
+        }
         go build -trimpath -ldflags $ldflags -o "$out\flintctl.exe" ./cmd/flintctl
         if ($LASTEXITCODE -ne 0) { throw 'flintctl.exe did not build' }
         go build -trimpath -ldflags $ldflags -o "$out\flint-helper.exe" ./cmd/flint-helper

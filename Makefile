@@ -32,7 +32,7 @@ APP_ICON     := AppIcon
 APP_ICON_SRC := macos/Resources/AppIcon.icns
 endif
 
-.PHONY: tools bridge swift app app-dev linux check version sign-release flintctl flint-core flint-helper
+.PHONY: tools other-cores bridge swift app app-dev linux check version sign-release flintctl flint-core flint-helper
 
 # The command line, the privileged supervisor and the core it runs.
 # Separate phony targets let `make -j4 app` compile them alongside the bridge
@@ -44,6 +44,13 @@ flintctl:
 
 flint-core:
 	go build -tags $(CORE_TAGS) $(RELEASE) -o flint-core ./cmd/flint-core
+
+# The other lines of the core, for the app to carry; a release has them as
+# downloads instead.
+other-cores:
+ifneq ($(CHANNEL),release)
+	bash scripts/cores.sh beside darwin arm64 dist/cores '$(VERSION)' '$(CHANNEL)'
+endif
 
 flint-helper:
 	go build $(RELEASE) -o flint-helper ./cmd/flint-helper
@@ -57,10 +64,13 @@ swift: bridge
 	cd macos && swift build -c release
 
 # The app carries the tools: its helper is installed from inside the bundle.
-app: tools swift
+app: tools other-cores swift
 	rm -rf "$(APP_BUNDLE)"
 	mkdir -p "$(APP_BUNDLE)/Contents/MacOS" "$(APP_BUNDLE)/Contents/Resources"
 	cp flintctl flint-helper flint-core "$(APP_BUNDLE)/Contents/MacOS/"
+ifneq ($(CHANNEL),release)
+	cp dist/cores/flint-core-* "$(APP_BUNDLE)/Contents/MacOS/"
+endif
 	# SwiftPM stamps the binary with the deployment target as its SDK, and the
 	# system then draws the app the old way. Put the SDK it was built with.
 	vtool -set-build-version macos 15.0 $$(xcrun --show-sdk-version) -replace \

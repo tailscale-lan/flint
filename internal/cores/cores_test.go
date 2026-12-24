@@ -255,3 +255,53 @@ func TestVerifyNeedsBothSignatures(t *testing.T) {
 		t.Fatal("a core without the ML-DSA-65 signature checks")
 	}
 }
+
+// A copy built by hand carries the other lines beside the built-in core: each
+// can be chosen, runs from there and is never removed.
+func TestCarriedCores(t *testing.T) {
+	m := newManager(t, nil, "1.2.3")
+	m.Release = false
+	dir := filepath.Dir(m.BuiltInPath)
+	if st := m.State(); st.CanDownload || st.Selected != Full {
+		t.Fatalf("with nothing beside: %+v", st)
+	}
+	for _, line := range Lines()[1:] {
+		if err := os.WriteFile(Beside(dir, line, runtime.GOOS), []byte(line), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	st := m.State()
+	if !st.CanDownload || st.Selected != Full || st.Active != Full {
+		t.Fatalf("State = %+v", st)
+	}
+	for _, line := range st.Lines {
+		if !line.BuiltIn || line.State != "ready" {
+			t.Errorf("%s: %+v", line.ID, line)
+		}
+	}
+	for _, line := range []string{Mainline, Compat} {
+		if err := m.Select(context.Background(), line); err != nil {
+			t.Fatal(err)
+		}
+		if got := m.Path(); got != Beside(dir, line, runtime.GOOS) {
+			t.Errorf("Path = %s", got)
+		}
+		if folder, chosen := m.HelperCore(); folder != "" || chosen != line {
+			t.Errorf("HelperCore = %q, %q", folder, chosen)
+		}
+		if b, err := ReadBeside(dir, line, false); err != nil || string(b) != line {
+			t.Errorf("ReadBeside = %q, %v", b, err)
+		}
+	}
+	if err := m.Remove(Mainline); err == nil {
+		t.Error("a carried core was removed")
+	}
+	// A release takes no core that is only beside it.
+	if _, err := ReadBeside(dir, Compat, true); err == nil {
+		t.Error("a release read a core beside it")
+	}
+	m.Release = true
+	if m.Path() != m.BuiltInPath {
+		t.Error("a release ran a core beside it")
+	}
+}

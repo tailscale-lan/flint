@@ -31,11 +31,23 @@ func addChosenCoreFlags(flags *flag.FlagSet) chosenCoreFlags {
 
 // check reads and checks the chosen core before anything is stopped: the
 // signature of the release, that it is this build's line for this system,
-// and its hash. What is checked is what placeChosenCore writes; nil is the
+// and its hash. A copy built by hand carries the lines beside flintctl. What
+// is checked is what placeChosenCore writes; nil is the
 // built-in core.
 func (f chosenCoreFlags) check() ([]byte, error) {
-	if *f.dir == "" {
+	if *f.dir == "" && *f.line == "" {
 		return nil, nil
+	}
+	if *f.dir == "" {
+		self, err := os.Executable()
+		if err != nil {
+			return nil, err
+		}
+		program, err := cores.ReadBeside(filepath.Dir(self), *f.line, build.Released())
+		if err != nil {
+			return nil, fmt.Errorf("the chosen core did not check: %w", err)
+		}
+		return program, nil
 	}
 	program, err := cores.VerifyDir(*f.dir, build.Version, *f.line)
 	if err != nil {
@@ -118,7 +130,9 @@ func cmdCore(args []string) error {
 		if runtime.GOOS == "windows" {
 			run, quoted = "as administrator: flintctl", func(s string) string { return `"` + s + `"` }
 		}
-		if dir, line := m.HelperCore(); dir != "" {
+		if dir, line := m.HelperCore(); dir == "" && line != "" {
+			fmt.Printf("for the tunnel, install the helper with it, %s helper install -core-line %s\n", run, line)
+		} else if dir != "" {
 			fmt.Printf("for the tunnel, install the helper with it, %s helper install -core-dir %s -core-line %s\n", run, quoted(dir), line)
 		} else {
 			fmt.Printf("for the tunnel, install the helper again, %s helper install\n", run)

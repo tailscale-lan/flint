@@ -58,8 +58,11 @@ func (a *Agent) coreArgs() []string {
 		return nil
 	}
 	dir, line := a.Cores.HelperCore()
-	if dir == "" {
+	if line == "" {
 		return nil
+	}
+	if dir == "" {
+		return []string{"-core-line", line}
 	}
 	return []string{"-core-dir", dir, "-core-line", line}
 }

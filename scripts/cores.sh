@@ -15,6 +15,9 @@
 #       builds every line for one system into
 #       OUTDIR/Flint-VERSION-core-LINE-OS-ARCH.gz, with the flags the
 #       built-in core is built with.
+#   scripts/cores.sh beside GOOS GOARCH OUTDIR VERSION CHANNEL
+#       builds the same cores into OUTDIR/flint-core-LINE, not packed, for a
+#       copy built by hand: it has no release to download them from.
 #   scripts/cores.sh vulncheck GOVULNCHECK GOOS/GOARCH...
 #       runs govulncheck on each line's core for those systems, in a
 #       scratch copy of the tree where the line's module files are go.mod
@@ -52,7 +55,9 @@ tidy() {
 }
 
 build() {
-	[ $# -eq 5 ] || { echo "usage: $0 build GOOS GOARCH OUTDIR VERSION CHANNEL" >&2; exit 2; }
+	[ $# -eq 6 ] || { echo "usage: $0 build | beside GOOS GOARCH OUTDIR VERSION CHANNEL" >&2; exit 2; }
+	local how=$1
+	shift
 	local goos=$1 goarch=$2 out=$3 version=$4 channel=$5 os arch ext=
 	case $goos/$goarch in
 	darwin/arm64 | windows/amd64 | windows/arm64 | linux/amd64 | linux/arm64) ;;
@@ -75,6 +80,10 @@ build() {
 		read -r name _ <<<"$entry"
 		CGO_ENABLED=$cgo GOOS=$goos GOARCH=$goarch go build -modfile="$lines_dir/$name.mod" -tags "$core_tags" \
 			-trimpath -ldflags "$ldflags" -o "$work/flint-core$ext" ./cmd/flint-core
+		if [ "$how" = beside ]; then
+			mv "$work/flint-core$ext" "$out/flint-core-$name$ext"
+			continue
+		fi
 		gzip -9 -n -c "$work/flint-core$ext" >"$out/Flint-$version-core-$name-$os-$arch.gz"
 		rm "$work/flint-core$ext"
 	done
@@ -128,7 +137,7 @@ vulncheck() {
 case ${1:-} in
 tidy) tidy ;;
 vulncheck) shift; vulncheck "$@" ;;
-build) shift; build "$@" ;;
+build | beside) build "$@" ;;
 check) shift; check "$@" ;;
-*) echo "usage: $0 tidy | build GOOS GOARCH OUTDIR VERSION CHANNEL | check OUTDIR VERSION | vulncheck GOVULNCHECK GOOS/GOARCH..." >&2; exit 2 ;;
+*) echo "usage: $0 tidy | build | beside GOOS GOARCH OUTDIR VERSION CHANNEL | check OUTDIR VERSION | vulncheck GOVULNCHECK GOOS/GOARCH..." >&2; exit 2 ;;
 esac

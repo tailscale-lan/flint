@@ -61,6 +61,12 @@ if [ "$go" = 1 ]; then
 	go build -trimpath -ldflags "$ldflags" -o "$out/flint" ./cmd/flint-linux
 	# The same tags as CORE_TAGS in the Makefile.
 	go build -tags no_easytier,no_zerotier -trimpath -ldflags "$ldflags" -o "$out/flint-core" ./cmd/flint-core
+	# The other lines of the core come with a release as downloads; a copy
+	# built by hand carries them.
+	rm -f "$out"/flint-core-*
+	if [ "$channel" != release ] && [ "$package" != 1 ]; then
+		bash scripts/cores.sh beside linux "$(go env GOARCH)" "$out" "$version" "$channel"
+	fi
 	go build -trimpath -ldflags "$ldflags" -o "$out/flintctl" ./cmd/flintctl
 	go build -trimpath -ldflags "$ldflags" -o "$out/flint-helper" ./cmd/flint-helper
 fi

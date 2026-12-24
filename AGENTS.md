@@ -184,8 +184,10 @@ scripts/cores.sh tidy   # after a change of go.mod: the other lines' module file
 
 A change that touches mihomo's side (`internal/core`, `cmd/flint-core`) is
 also tested on the other lines: `go test -modfile=internal/cores/lines/<line>.mod
-./internal/core/...`. A hand-built copy has no release and offers only the
-built-in core; the downloads are checked end to end on a pre-release tag.
+./internal/core/...`. A hand-built copy has no release: it
+carries the other lines beside the built-in core (`flint-core-<line>`, from
+`scripts/cores.sh beside`), and the helper installer copies the chosen one
+from there as it does the built-in one; a release ignores such files. The downloads are checked end to end on a pre-release tag.
 
 A change to telemetry also runs the shared scrub cases (`go test ./internal/telemetry`)
 and, in a test run with a scratch `FLINT_HOME`, checks that nothing is queued

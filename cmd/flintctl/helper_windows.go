@@ -30,7 +30,7 @@ func helperDir() string {
 
 func cmdHelper(args []string) error {
 	if len(args) == 0 || (args[0] != "install" && args[0] != "uninstall") {
-		return errors.New("usage (as administrator): flintctl helper install [-sid SID] [-core-dir DIR -core-line LINE] | uninstall")
+		return errors.New("usage (as administrator): flintctl helper install [-sid SID] [[-core-dir DIR] -core-line LINE] | uninstall")
 	}
 	flags := flag.NewFlagSet("helper", flag.ContinueOnError)
 	// The app installs through the administrator prompt; an administrator

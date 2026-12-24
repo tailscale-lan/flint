@@ -6,7 +6,8 @@
 // speaks Flint's frames, which may change from one release to the next, so
 // a core is taken only from the release of the app's own version, and is
 // downloaded again after the app is updated. A copy built by hand follows no
-// release and runs the built-in core.
+// release: it carries the other lines beside the built-in one, as
+// flint-core-<line>, and downloads nothing.
 //
 // A downloaded core lives in <data>/cores/<version>/<line>/: the gzipped
 // file as the release has it with the signed sums beside it (what the
@@ -60,7 +61,8 @@ var lineFiles embed.FS
 // Line is one core the person may choose.
 type Line struct {
 	ID string `json:"id"`
-	// BuiltIn: the app carries it; it needs no download.
+	// BuiltIn: the app carries it; it needs no download. Every line of a
+	// copy built by hand is one.
 	BuiltIn bool `json:"builtIn,omitempty"`
 	// Mihomo is the version of mihomo it links.
 	Mihomo string `json:"mihomo"`
@@ -82,7 +84,8 @@ type State struct {
 	// connection started since the choice: the chosen one once it is
 	// ready, the built-in one until then.
 	Active string `json:"active"`
-	// CanDownload: this copy is a release and can fetch the other lines.
+	// CanDownload: every line can be had, downloaded from the release or
+	// carried by the app.
 	CanDownload bool   `json:"canDownload"`
 	Lines       []Line `json:"lines"`
 }
@@ -264,13 +267,15 @@ func (m *Manager) State() State {
 	selected := m.Selected()
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	s := State{Selected: selected, CanDownload: m.Release}
+	s := State{Selected: selected, CanDownload: true}
 	s.Active = BuiltIn
 	for _, id := range Lines() {
 		line := Line{ID: id, State: "absent", Error: m.errs[id]}
 		switch {
 		case id == BuiltIn:
 			line.BuiltIn, line.State, line.Mihomo = true, "ready", m.builtIn
+		case m.carried(id):
+			line.BuiltIn, line.State = true, "ready"
 		case m.downloading[id] != nil:
 			line = *m.downloading[id]
 		case m.readyLocked(id):
@@ -278,6 +283,9 @@ func (m *Manager) State() State {
 		}
 		if id != BuiltIn {
 			line.Mihomo = mihomoOf(id)
+		}
+		if line.State != "ready" && !m.Release {
+			s.CanDownload = false
 		}
 		if id == s.Selected && line.State == "ready" {
 			s.Active = id
@@ -290,8 +298,35 @@ func (m *Manager) State() State {
 // dir is where a line's core for this version is kept.
 func (m *Manager) dir(line string) string { return filepath.Join(m.Dir, m.Version, line) }
 
+// Beside is where the app keeps the core of a line it carries, next to the
+// built-in one in the folder dir.
+func Beside(dir, line, goos string) string {
+	name := "flint-core-" + line
+	if goos == "windows" {
+		name += ".exe"
+	}
+	return filepath.Join(dir, name)
+}
+
+func (m *Manager) beside(line string) string {
+	return Beside(filepath.Dir(m.BuiltInPath), line, m.goos)
+}
+
+// carried says whether the app carries a line besides the built-in one. A
+// release never does: what is beside it did not come with it.
+func (m *Manager) carried(line string) bool {
+	if m.Release || line == BuiltIn {
+		return false
+	}
+	_, err := os.Stat(m.beside(line))
+	return err == nil
+}
+
 // program is the unpacked core of a line.
 func (m *Manager) program(line string) string {
+	if m.carried(line) {
+		return m.beside(line)
+	}
 	return filepath.Join(m.dir(line), programName(m.goos))
 }
 
@@ -326,7 +361,7 @@ func (m *Manager) readyLocked(line string) bool {
 		return true
 	}
 	if !m.Release {
-		return false
+		return m.carried(line)
 	}
 	// The folder is put in place whole; a program left without its
 	// archive, as Windows may leave a file in use, is not a core to run.
@@ -356,7 +391,8 @@ func (m *Manager) Path() string {
 
 // HelperCore is the chosen core for the helper installer to check and
 // copy (flintctl helper install -core-dir DIR -core-line LINE): its folder
-// and its line; "" when the built-in core runs. A download of the chosen
+// and its line; no folder for a line the app carries, which the installer
+// takes from beside itself, and no line when the built-in core runs. A download of the chosen
 // core under way is waited for, up to two minutes, so that one prompt
 // installs the helper with it, as after an update of the app.
 func (m *Manager) HelperCore() (dir, line string) {
@@ -373,6 +409,9 @@ func (m *Manager) HelperCore() (dir, line string) {
 	}
 	if !m.ready(selected) {
 		return "", ""
+	}
+	if m.carried(selected) {
+		return "", selected
 	}
 	return m.dir(selected), selected
 }
@@ -425,7 +464,7 @@ func (m *Manager) Select(ctx context.Context, line string) error {
 	if !known(line) {
 		return say.Errorf("there is no core %q", line)
 	}
-	if line != BuiltIn && !m.Release {
+	if line != BuiltIn && !m.Release && !m.carried(line) {
 		return say.New("this copy was built by hand: other cores come with releases")
 	}
 	m.mu.Lock()
@@ -486,7 +525,7 @@ func (m *Manager) save(line string) error {
 // Remove deletes a downloaded core that is not chosen.
 func (m *Manager) Remove(line string) error {
 	m.init()
-	if line == BuiltIn || !known(line) {
+	if line == BuiltIn || !known(line) || m.carried(line) {
 		return say.Errorf("there is no downloaded core %q", line)
 	}
 	if m.Selected() == line {
@@ -704,6 +743,16 @@ func (c *counter) Read(p []byte) (int, error) {
 		c.seen(c.n)
 	}
 	return n, err
+}
+
+// ReadBeside reads the core of a line the app carries, for the helper
+// installer: like the built-in one it comes from the installer's own folder.
+// A release carries none and takes a core only by VerifyDir.
+func ReadBeside(dir, line string, release bool) ([]byte, error) {
+	if release || line == BuiltIn || !known(line) {
+		return nil, say.Errorf("there is no core %q", line)
+	}
+	return os.ReadFile(Beside(dir, line, runtime.GOOS))
 }
 
 // VerifyDir checks a downloaded core's folder as the helper installer does,

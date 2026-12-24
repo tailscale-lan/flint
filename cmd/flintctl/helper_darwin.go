@@ -24,7 +24,7 @@ func helperCore() string  { return build.Slug() + "-core" }
 
 func cmdHelper(args []string) error {
 	if len(args) == 0 || (args[0] != "install" && args[0] != "uninstall") {
-		return errors.New("usage: sudo flintctl helper install [-uid UID] [-core-dir DIR -core-line LINE] | uninstall")
+		return errors.New("usage: sudo flintctl helper install [-uid UID] [[-core-dir DIR] -core-line LINE] | uninstall")
 	}
 	flags := flag.NewFlagSet("helper", flag.ContinueOnError)
 	// The app installs through the system's administrator prompt, which sets
