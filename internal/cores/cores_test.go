@@ -23,16 +23,16 @@ import (
 
 func TestLinesAndVersions(t *testing.T) {
 	lines := Lines()
-	if len(lines) != 3 || lines[0] != Compat || lines[1] != Mainline || lines[2] != Full {
-		t.Fatalf("Lines() = %v, want compat, mainline, full", lines)
+	if len(lines) != 3 || lines[0] != Full || lines[1] != Mainline || lines[2] != Compat {
+		t.Fatalf("Lines() = %v, want full, mainline, compat", lines)
 	}
 	for _, line := range lines[1:] {
 		if v := mihomoOf(line); !strings.HasPrefix(v, "v1.") {
 			t.Errorf("mihomoOf(%s) = %q", line, v)
 		}
 	}
-	if v := mihomoOf(Full); !strings.Contains(v, "-full.") {
-		t.Errorf("the full line pins %q, not a full release of the fork", v)
+	if v := mihomoOf(Compat); !strings.Contains(v, "-compat.") {
+		t.Errorf("the compat line pins %q, not a compat release of the fork", v)
 	}
 	if v := mihomoOf(Mainline); strings.Contains(v, "-") {
 		t.Errorf("the mainline pins %q, not an upstream release", v)
@@ -127,7 +127,7 @@ func newManager(t *testing.T, r *testRelease, version string) *Manager {
 	t.Helper()
 	dir := t.TempDir()
 	builtIn := filepath.Join(dir, "builtin-core")
-	if err := os.WriteFile(builtIn, []byte(script(Info{Build: version, Line: Compat, Mihomo: "v1.19.35-compat.2"})), 0o700); err != nil {
+	if err := os.WriteFile(builtIn, []byte(script(Info{Build: version, Line: Full, Mihomo: "v1.19.35-full.1"})), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	m := &Manager{Dir: filepath.Join(dir, "cores"), Version: version, Release: true, BuiltInPath: builtIn}
@@ -141,27 +141,27 @@ func TestSelectDownloadsChecksAndRuns(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the test core is a shell script")
 	}
-	r := newRelease(t, "1.2.3", Full, script(Info{Build: "1.2.3", Line: Full, Mihomo: "v1.19.35-full.1"}), true)
+	r := newRelease(t, "1.2.3", Compat, script(Info{Build: "1.2.3", Line: Compat, Mihomo: "v1.19.35-compat.2"}), true)
 	m := newManager(t, r, "1.2.3")
 	m.Start()
 	if got := m.Path(); got != m.BuiltInPath {
 		t.Fatalf("Path before a choice = %s, want the built-in core", got)
 	}
-	if err := m.Select(context.Background(), Full); err != nil {
+	if err := m.Select(context.Background(), Compat); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := m.Path(), filepath.Join(m.Dir, "1.2.3", Full, "flint-core"); got != want {
+	if got, want := m.Path(), filepath.Join(m.Dir, "1.2.3", Compat, "flint-core"); got != want {
 		t.Fatalf("Path = %s, want %s", got, want)
 	}
-	if dir, line := m.HelperCore(); line != Full || dir == "" {
+	if dir, line := m.HelperCore(); line != Compat || dir == "" {
 		t.Fatalf("HelperCore = %q, %q", dir, line)
 	}
-	program, err := verify(filepath.Join(m.Dir, "1.2.3", Full), r.keys, "1.2.3", Full, runtime.GOOS, runtime.GOARCH)
-	if err != nil || !strings.Contains(string(program), `"line":"full"`) {
+	program, err := verify(filepath.Join(m.Dir, "1.2.3", Compat), r.keys, "1.2.3", Compat, runtime.GOOS, runtime.GOARCH)
+	if err != nil || !strings.Contains(string(program), `"line":"compat"`) {
 		t.Fatalf("the kept folder does not check again: %v", err)
 	}
 	st := m.State()
-	if st.Selected != Full || st.Active != Full {
+	if st.Selected != Compat || st.Active != Compat {
 		t.Fatalf("State = %+v", st)
 	}
 	if m.Expected() == "" {
@@ -169,16 +169,16 @@ func TestSelectDownloadsChecksAndRuns(t *testing.T) {
 	}
 	// The choice is the file's: another process sees it.
 	other := &Manager{Dir: m.Dir, Version: "1.2.3", Release: true, BuiltInPath: m.BuiltInPath}
-	if other.Selected() != Full {
+	if other.Selected() != Compat {
 		t.Fatal("the choice is not on disk")
 	}
-	if err := m.Remove(Full); err == nil {
+	if err := m.Remove(Compat); err == nil {
 		t.Fatal("the chosen core was removed")
 	}
-	if err := m.Select(context.Background(), Compat); err != nil {
+	if err := m.Select(context.Background(), Full); err != nil {
 		t.Fatal(err)
 	}
-	if err := m.Remove(Full); err != nil {
+	if err := m.Remove(Compat); err != nil {
 		t.Fatal(err)
 	}
 	if m.Path() != m.BuiltInPath {
@@ -197,19 +197,19 @@ func TestDownloadRefuses(t *testing.T) {
 		release bool
 		wantErr string
 	}{
-		"unsigned":     {sign: false, info: Info{Build: "1.2.3", Line: Full}, release: true, wantErr: "not signed"},
-		"other build":  {sign: true, info: Info{Build: "1.2.2", Line: Full}, release: true, wantErr: "not full of 1.2.3"},
-		"other line":   {sign: true, info: Info{Build: "1.2.3", Line: Mainline}, release: true, wantErr: "not full of 1.2.3"},
-		"tampered":     {sign: true, info: Info{Build: "1.2.3", Line: Full}, tamper: true, release: true, wantErr: "not the one the release signed"},
-		"hand-built":   {sign: true, info: Info{Build: "1.2.3", Line: Full}, release: false, wantErr: "built by hand"},
+		"unsigned":     {sign: false, info: Info{Build: "1.2.3", Line: Compat}, release: true, wantErr: "not signed"},
+		"other build":  {sign: true, info: Info{Build: "1.2.2", Line: Compat}, release: true, wantErr: "not compat of 1.2.3"},
+		"other line":   {sign: true, info: Info{Build: "1.2.3", Line: Mainline}, release: true, wantErr: "not compat of 1.2.3"},
+		"tampered":     {sign: true, info: Info{Build: "1.2.3", Line: Compat}, tamper: true, release: true, wantErr: "not the one the release signed"},
+		"hand-built":   {sign: true, info: Info{Build: "1.2.3", Line: Compat}, release: false, wantErr: "built by hand"},
 		"unknown line": {sign: true, info: Info{Build: "1.2.3", Line: "nope"}, release: true, wantErr: "no core"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			line := Full
+			line := Compat
 			if name == "unknown line" {
 				line = "nope"
 			}
-			r := newRelease(t, "1.2.3", Full, script(c.info), c.sign)
+			r := newRelease(t, "1.2.3", Compat, script(c.info), c.sign)
 			if c.tamper {
 				for n := range r.files {
 					if strings.HasSuffix(n, ".gz") {
@@ -223,7 +223,7 @@ func TestDownloadRefuses(t *testing.T) {
 			if err == nil || !strings.Contains(err.Error(), c.wantErr) {
 				t.Fatalf("Select = %v, want an error with %q", err, c.wantErr)
 			}
-			if m.Selected() != Compat || m.Path() != m.BuiltInPath {
+			if m.Selected() != Full || m.Path() != m.BuiltInPath {
 				t.Fatal("a failed choice changed what runs")
 			}
 		})
@@ -231,7 +231,7 @@ func TestDownloadRefuses(t *testing.T) {
 }
 
 func TestVerifyNeedsBothSignatures(t *testing.T) {
-	r := newRelease(t, "1.2.3", Full, "program", true)
+	r := newRelease(t, "1.2.3", Compat, "program", true)
 	dir := t.TempDir()
 	for n, b := range r.files {
 		target := n
@@ -240,18 +240,18 @@ func TestVerifyNeedsBothSignatures(t *testing.T) {
 		}
 		os.WriteFile(filepath.Join(dir, target), b, 0o600)
 	}
-	if _, err := verify(dir, r.keys, "1.2.3", Full, runtime.GOOS, runtime.GOARCH); err != nil {
+	if _, err := verify(dir, r.keys, "1.2.3", Compat, runtime.GOOS, runtime.GOARCH); err != nil {
 		t.Fatalf("a signed core does not check: %v", err)
 	}
-	if _, err := verify(dir, r.keys, "1.2.4", Full, runtime.GOOS, runtime.GOARCH); err == nil {
+	if _, err := verify(dir, r.keys, "1.2.4", Compat, runtime.GOOS, runtime.GOARCH); err == nil {
 		t.Fatal("a core of another version checks")
 	}
 	os.WriteFile(filepath.Join(dir, pqSigName), []byte("\n"), 0o600)
-	if _, err := verify(dir, r.keys, "1.2.3", Full, runtime.GOOS, runtime.GOARCH); err == nil {
+	if _, err := verify(dir, r.keys, "1.2.3", Compat, runtime.GOOS, runtime.GOARCH); err == nil {
 		t.Fatal("a core with an empty ML-DSA-65 signature checks")
 	}
 	os.Remove(filepath.Join(dir, pqSigName))
-	if _, err := verify(dir, r.keys, "1.2.3", Full, runtime.GOOS, runtime.GOARCH); err == nil {
+	if _, err := verify(dir, r.keys, "1.2.3", Compat, runtime.GOOS, runtime.GOARCH); err == nil {
 		t.Fatal("a core without the ML-DSA-65 signature checks")
 	}
 }

@@ -134,7 +134,6 @@ require (
 	github.com/vmihailenco/tagparser/v2 v2.0.0 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
-	github.com/yuin/gopher-lua v1.1.1 // indirect
 	gitlab.com/go-extension/aes-ccm v0.0.0-20230221065045-e58665ef23c7 // indirect
 	gitlab.com/yawning/bsaes.git v0.0.0-20190805113838-0a714cd429ec // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
@@ -152,7 +151,8 @@ require (
 	google.golang.org/protobuf v1.34.2 // indirect
 )
 
-// The core is the compat layer of the fork; the phone runs the same one.
+// The core is the full layer of the fork: compat, which the phone runs, with
+// its Xray client features.
 replace github.com/metacubex/utls => github.com/oviron/utls v1.9.0-oviron.6
 
-replace github.com/metacubex/mihomo => github.com/oviron/mihomo v1.19.35-full.5
+replace github.com/metacubex/mihomo => github.com/oviron/mihomo v1.19.35-compat.7

@@ -18,10 +18,11 @@ menu of Windows and Linux (`internal/tray`).
 
 ## Constraints
 
-- The built-in core is the `compat` layer of `oviron/mihomo`, pinned by the
-  `replace` lines in `go.mod`, the same core the phone runs. Do not move it to
-  another layer or to upstream without a decision. The other lines the person
-  may choose (`mainline`, upstream mihomo, and `full`) are the alternate
+- The built-in core is the `full` layer of `oviron/mihomo`, pinned by the
+  `replace` lines in `go.mod`: `compat`, which the phone runs, with the fork's
+  Xray client features. Do not move it to another layer or to upstream without
+  a decision. The other lines the person may choose (`mainline`, upstream
+  mihomo, and `compat`) are the alternate
   module files in `internal/cores/lines`, written from `go.mod` by
   `scripts/cores.sh tidy` (its table holds their versions); run it after any
   change of `go.mod`, a dependency bump included, or CI fails.

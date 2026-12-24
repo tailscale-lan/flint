@@ -264,7 +264,7 @@ func xrayVless(o *object) map[string]any {
 	if o.has("mux") {
 		m := o.obj("mux")
 		if m.boolean("enabled") {
-			m.fail("enabled", say.New("Mux.Cool is not in the compat core"))
+			m.fail("enabled", say.New("the import does not support Mux.Cool yet"))
 		}
 		// The other keys of a mux that is off change nothing.
 		for key := range m.fields {

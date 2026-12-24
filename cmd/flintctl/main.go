@@ -41,7 +41,7 @@ const usage = `usage:
   flintctl exit                             ask through the running server what address sites see
   flintctl delay [SERVER...]                measure servers one by one: a connection and a small request
   flintctl helper install | uninstall       set up or remove the privileged helper (run with sudo)
-  flintctl core [list] | use LINE           show the cores, or choose one: compat (built in), mainline, full;
+  flintctl core [list] | use LINE           show the cores, or choose one: full (built in), mainline, compat;
                                               it runs from the next start, in the tunnel once the helper is installed again
   flintctl config -tun | -local-port N      print the config the core would run (it contains credentials)
   flintctl telemetry status | on [-crashes-only] | off

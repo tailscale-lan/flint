@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The cores a release offers besides the built-in one.
 #
-# The built-in core is the line go.mod pins (compat). Each other line is the
+# The built-in core is the line go.mod pins (full). Each other line is the
 # same module with other replace lines, kept as an alternate module file in
 # internal/cores/lines/<line>.mod (and .sum), which `go build -modfile` uses.
 # The app embeds those files to show each line's mihomo version before it is
@@ -31,7 +31,7 @@ lines_dir="$root/internal/cores/lines"
 # into it. A new fork release is a change of the version here.
 lines=(
 	"mainline -dropreplace=github.com/metacubex/mihomo -dropreplace=github.com/metacubex/utls"
-	"full -replace=github.com/metacubex/mihomo=github.com/oviron/mihomo@v1.19.35-full.5"
+	"compat -replace=github.com/metacubex/mihomo=github.com/oviron/mihomo@v1.19.35-compat.7"
 )
 
 # The same tags as CORE_TAGS in the Makefile.

@@ -120,7 +120,7 @@ var ru = map[string]string{
 	"profile type %q is not supported":                                             "тип профиля «%s» не поддерживается",
 	"the profile has no name (`tag`)":                                              "у профиля нет имени (`tag`)",
 	"the core checks the certificate against one name, this profile lists several": "ядро сверяет сертификат с одним именем, а в профиле их несколько",
-	"Mux.Cool is not in the compat core":                                           "Mux.Cool нет в ядре совместимости",
+	"the import does not support Mux.Cool yet":                                     "импорт пока не поддерживает Mux.Cool",
 	"extra.%s %q contradicts %q":                                                   "extra.%s «%s» противоречит «%s»",
 	"%q contradicts %s %v":                                                         "«%s» противоречит %s «%v»",
 	"expected a whole number, got %q":                                              "ожидается целое число, а не «%s»",

@@ -53,11 +53,11 @@ public class Flint.CoresGroup : Object {
     static unowned string about (string id) {
         switch (id) {
         case "compat":
-            return L.t ("Recommended. Flint's build of mihomo: the fork's browser fingerprints and fixes for Xray servers.");
+            return L.t ("Flint's build of mihomo: the fork's browser fingerprints and fixes for Xray servers.");
         case "mainline":
             return L.t ("mihomo as its authors release it, without the fork's fingerprints: chrome155 runs as chrome.");
         case "full":
-            return L.t ("Compat with the fork's Xray client features: Finalmask, Mux.Cool, MASQUE, XDRIVE. Flint's import does not write their settings yet.");
+            return L.t ("Recommended. Compat with the fork's Xray client features: Finalmask, Mux.Cool, MASQUE, XDRIVE. Flint's import does not write their settings yet.");
         }
         return "";
     }

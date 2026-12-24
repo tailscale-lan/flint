@@ -419,9 +419,9 @@ public sealed class SettingsPage : IPage
 
     static string CoreAbout(string id) => id switch
     {
-        "compat" => L.T("Recommended. Flint's build of mihomo: the fork's browser fingerprints and fixes for Xray servers."),
+        "compat" => L.T("Flint's build of mihomo: the fork's browser fingerprints and fixes for Xray servers."),
         "mainline" => L.T("mihomo as its authors release it, without the fork's fingerprints: chrome155 runs as chrome."),
-        "full" => L.T("Compat with the fork's Xray client features: Finalmask, Mux.Cool, MASQUE, XDRIVE. Flint's import does not write their settings yet."),
+        "full" => L.T("Recommended. Compat with the fork's Xray client features: Finalmask, Mux.Cool, MASQUE, XDRIVE. Flint's import does not write their settings yet."),
         _ => "",
     };
 

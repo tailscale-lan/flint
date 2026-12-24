@@ -291,9 +291,9 @@
 "Use" = "Использовать";
 "Download" = "Скачать";
 "Downloading… %d%%" = "Скачивается… %d%%";
-"Recommended. Flint's build of mihomo: the fork's browser fingerprints and fixes for Xray servers." = "Рекомендуется. Сборка mihomo от Flint: отпечатки браузеров из форка и исправления для серверов Xray.";
+"Flint's build of mihomo: the fork's browser fingerprints and fixes for Xray servers." = "Сборка mihomo от Flint: отпечатки браузеров из форка и исправления для серверов Xray.";
 "mihomo as its authors release it, without the fork's fingerprints: chrome155 runs as chrome." = "mihomo в том виде, в каком его выпускают авторы, без отпечатков форка: chrome155 работает как chrome.";
-"Compat with the fork's Xray client features: Finalmask, Mux.Cool, MASQUE, XDRIVE. Flint's import does not write their settings yet." = "Compat и клиентские функции Xray из форка: Finalmask, Mux.Cool, MASQUE, XDRIVE. Импорт Flint пока не записывает их настройки.";
+"Recommended. Compat with the fork's Xray client features: Finalmask, Mux.Cool, MASQUE, XDRIVE. Flint's import does not write their settings yet." = "Рекомендуется. Compat и клиентские функции Xray из форка: Finalmask, Mux.Cool, MASQUE, XDRIVE. Импорт Flint пока не записывает их настройки.";
 "Takes effect at the next connection." = "Начнёт работать со следующего подключения.";
 "The tunnel runs the chosen core once the helper is updated." = "Туннель запустит выбранное ядро после обновления помощника.";
 "Other cores come with the releases on GitHub; this copy was built by hand." = "Другие ядра приходят с релизами на GitHub; эта копия собрана вручную.";

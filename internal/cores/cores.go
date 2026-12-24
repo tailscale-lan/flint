@@ -1,6 +1,6 @@
 // Package cores lets the person choose which build of mihomo runs.
 //
-// The app carries one core, the built-in line go.mod pins (compat). Every
+// The app carries one core, the built-in line go.mod pins (full). Every
 // release also publishes the other lines (internal/cores/lines/*.mod) for
 // each system, gzipped, under the release's signed SHA256SUMS. A core
 // speaks Flint's frames, which may change from one release to the next, so
@@ -41,7 +41,7 @@ import (
 	"github.com/oviron/flint/internal/update"
 )
 
-// The lines. Compat is built in.
+// The lines. Full is built in.
 const (
 	Compat   = "compat"
 	Mainline = "mainline"
@@ -49,7 +49,7 @@ const (
 )
 
 // BuiltIn is the line the app carries.
-const BuiltIn = Compat
+const BuiltIn = Full
 
 // Unknown is what Running says when a core runs that is not known yet.
 const Unknown = "?"
@@ -214,7 +214,7 @@ func (m *Manager) settled() {
 	}
 }
 
-// Lines are the lines: the built-in one, then mainline, full and any other
+// Lines are the lines: the built-in one, then mainline, compat and any other
 // in the order of their names.
 func Lines() []string {
 	lines := []string{BuiltIn}
@@ -225,7 +225,7 @@ func Lines() []string {
 		}
 	}
 	rank := func(line string) int {
-		if i := slices.Index([]string{Mainline, Full}, line); i >= 0 {
+		if i := slices.Index([]string{Mainline, Compat}, line); i >= 0 {
 			return i
 		}
 		return 2

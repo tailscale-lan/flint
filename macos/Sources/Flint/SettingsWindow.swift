@@ -144,9 +144,9 @@ private final class CoreRow: NSView {
     required init?(coder: NSCoder) { fatalError() }
 
     private static let about = [
-        "compat": L("Recommended. Flint's build of mihomo: the fork's browser fingerprints and fixes for Xray servers."),
+        "compat": L("Flint's build of mihomo: the fork's browser fingerprints and fixes for Xray servers."),
         "mainline": L("mihomo as its authors release it, without the fork's fingerprints: chrome155 runs as chrome."),
-        "full": L("Compat with the fork's Xray client features: Finalmask, Mux.Cool, MASQUE, XDRIVE. Flint's import does not write their settings yet."),
+        "full": L("Recommended. Compat with the fork's Xray client features: Finalmask, Mux.Cool, MASQUE, XDRIVE. Flint's import does not write their settings yet."),
     ]
 
     /// The one in use is the one the next start runs, so a line that is

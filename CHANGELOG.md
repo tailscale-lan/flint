@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- All systems: the built-in core is now `full` (`oviron/mihomo` `v1.19.35-full.5`), which is `compat` plus the fork's Xray client features; `compat` is a download of the release, as `mainline` is. Whoever never chose a core moves to `full`.
+
 ## [0.5.1] - 2026-12-18
 
 YAML integer serialization fix and dedicated Windows TUN adapter.

@@ -242,7 +242,7 @@ jobs:
         working-directory: out
         run: |
           version="${GITHUB_REF_NAME#v}"
-          for line in mainline full; do
+          for line in mainline compat; do
             for sys in macos-arm64 windows-x64 windows-arm64 linux-x64 linux-arm64; do
               test -s "Flint-$version-core-$line-$sys.gz" || { echo "::error::no $line core for $sys"; exit 1; }
             done
