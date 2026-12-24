@@ -2,6 +2,7 @@ package policy
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -88,5 +89,37 @@ func TestListRules(t *testing.T) {
 	}
 	if err := Check(p.Rules); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestCountries(t *testing.T) {
+	want := []string{"all", "lan-direct", "ae-direct", "by-direct", "cn-direct", "cu-direct", "ir-direct", "ru-direct", "sa-direct", "tr-direct", "vn-direct"}
+	if got := BuiltinNames(); !slices.Equal(got, want) {
+		t.Fatalf("BuiltinNames() = %v", got)
+	}
+	for _, name := range want[2:] {
+		p, _ := Builtin(name)
+		code := strings.TrimSuffix(name, "-direct")
+		for _, rule := range []string{"DOMAIN-SUFFIX," + code + ",DIRECT", "GEOIP," + code + ",DIRECT", "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve"} {
+			if !slices.Contains(p.Rules, rule) {
+				t.Errorf("%s has no %s", name, rule)
+			}
+		}
+		if last := p.Rules[len(p.Rules)-1]; last != "MATCH,PROXY" {
+			t.Errorf("%s: the rest goes %s", name, last)
+		}
+		// The helper takes only rules in canonical form, and the editor
+		// opens a copy of the policy as lists.
+		if err := Check(p.Rules); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+		if _, ok := ListsOf(p.Rules); !ok {
+			t.Errorf("%s does not read as lists", name)
+		}
+	}
+	for name, site := range map[string]string{"cn-direct": "steamserver.net", "ir-direct": "arvancdn.com", "ru-direct": "yandexwebcache.org"} {
+		if p, _ := Builtin(name); !slices.Contains(p.Rules, "DOMAIN-SUFFIX,"+site+",DIRECT") {
+			t.Errorf("%s has no %s", name, site)
+		}
 	}
 }

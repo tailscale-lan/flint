@@ -58,8 +58,24 @@ func PolicyTitle(lang, name string) string {
 		return l10n.T(lang, "Everything through the server")
 	case "lan-direct":
 		return l10n.T(lang, "Local addresses direct")
+	case "ae-direct":
+		return l10n.T(lang, "UAE direct")
+	case "by-direct":
+		return l10n.T(lang, "Belarus direct")
+	case "cn-direct":
+		return l10n.T(lang, "China direct")
+	case "cu-direct":
+		return l10n.T(lang, "Cuba direct")
+	case "ir-direct":
+		return l10n.T(lang, "Iran direct")
 	case "ru-direct":
 		return l10n.T(lang, "Russia direct")
+	case "sa-direct":
+		return l10n.T(lang, "Saudi Arabia direct")
+	case "tr-direct":
+		return l10n.T(lang, "Turkey direct")
+	case "vn-direct":
+		return l10n.T(lang, "Vietnam direct")
 	}
 	return name
 }

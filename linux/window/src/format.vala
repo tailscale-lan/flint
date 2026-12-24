@@ -307,8 +307,24 @@ namespace Flint.Fmt {
             return L.t ("Everything through the server");
         case "lan-direct":
             return L.t ("Local addresses direct");
+        case "ae-direct":
+            return L.t ("UAE direct");
+        case "by-direct":
+            return L.t ("Belarus direct");
+        case "cn-direct":
+            return L.t ("China direct");
+        case "cu-direct":
+            return L.t ("Cuba direct");
+        case "ir-direct":
+            return L.t ("Iran direct");
         case "ru-direct":
             return L.t ("Russia direct");
+        case "sa-direct":
+            return L.t ("Saudi Arabia direct");
+        case "tr-direct":
+            return L.t ("Turkey direct");
+        case "vn-direct":
+            return L.t ("Vietnam direct");
         default:
             return name;
         }
@@ -321,8 +337,24 @@ namespace Flint.Fmt {
             return L.t ("All traffic goes through the server.");
         case "lan-direct":
             return L.t ("The home network and local addresses go directly, the rest through the server.");
+        case "ae-direct":
+            return L.t ("Emirati sites go directly, the rest through the server.");
+        case "by-direct":
+            return L.t ("Belarusian sites go directly, the rest through the server.");
+        case "cn-direct":
+            return L.t ("Chinese sites go directly, the rest through the server.");
+        case "cu-direct":
+            return L.t ("Cuban sites go directly, the rest through the server.");
+        case "ir-direct":
+            return L.t ("Iranian sites go directly, the rest through the server.");
         case "ru-direct":
             return L.t ("Russian sites go directly, the rest through the server.");
+        case "sa-direct":
+            return L.t ("Saudi sites go directly, the rest through the server.");
+        case "tr-direct":
+            return L.t ("Turkish sites go directly, the rest through the server.");
+        case "vn-direct":
+            return L.t ("Vietnamese sites go directly, the rest through the server.");
         default:
             return L.n ("Imported, %d rules", p.rules);
         }

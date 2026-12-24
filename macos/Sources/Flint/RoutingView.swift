@@ -224,7 +224,15 @@ func policyAbout(_ policy: Policy) -> String {
     switch policy.name {
     case "all": return L("All traffic goes through the server.")
     case "lan-direct": return L("The home network and local addresses go directly, the rest through the server.")
+    case "ae-direct": return L("Emirati sites go directly, the rest through the server.")
+    case "by-direct": return L("Belarusian sites go directly, the rest through the server.")
+    case "cn-direct": return L("Chinese sites go directly, the rest through the server.")
+    case "cu-direct": return L("Cuban sites go directly, the rest through the server.")
+    case "ir-direct": return L("Iranian sites go directly, the rest through the server.")
     case "ru-direct": return L("Russian sites go directly, the rest through the server.")
+    case "sa-direct": return L("Saudi sites go directly, the rest through the server.")
+    case "tr-direct": return L("Turkish sites go directly, the rest through the server.")
+    case "vn-direct": return L("Vietnamese sites go directly, the rest through the server.")
     default: return String.localizedStringWithFormat(L("Imported, %d rules"), policy.rules)
     }
 }
@@ -234,7 +242,8 @@ func policySymbol(_ policy: Policy) -> String {
     switch policy.name {
     case "all": return "globe"
     case "lan-direct": return "house.fill"
-    case "ru-direct": return "arrow.triangle.branch"
+    case "ae-direct", "by-direct", "cn-direct", "cu-direct", "ir-direct", "ru-direct", "sa-direct", "tr-direct", "vn-direct":
+        return "arrow.triangle.branch"
     default: return "doc.text.fill"
     }
 }
@@ -243,7 +252,9 @@ func policyTint(_ policy: Policy) -> NSColor {
     switch policy.name {
     case "all": return .systemBlue
     case "lan-direct": return .systemTeal
-    case "ru-direct": return .systemIndigo
+    case "cn-direct": return .systemRed
+    case "ae-direct", "by-direct", "cu-direct", "ir-direct", "ru-direct", "sa-direct", "tr-direct", "vn-direct":
+        return .systemIndigo
     default: return .systemGray
     }
 }

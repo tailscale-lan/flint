@@ -153,6 +153,8 @@
 "Rules" = "Правила";
 "Runs TUN with administrator rights and stays on the computer when Flint is gone. Remove it from a computer you leave: turning TUN on installs it again." = "Запускает TUN с правами администратора и остаётся на компьютере, даже когда Flint уже нет. Удалите его с компьютера, который оставляете: при включении TUN он установится снова.";
 "Russia direct" = "Россия напрямую";
+"China direct" = "Китай напрямую";
+"Chinese sites go directly, the rest through the server." = "Китайские сайты идут напрямую, остальное через сервер.";
 "Russian sites go directly, the rest through the server." = "Российские сайты идут напрямую, остальное через сервер.";
 "Save a Backup…" = "Сохранить резервную копию…";
 "Save" = "Сохранить";
@@ -304,3 +306,17 @@
 "Group name" = "Название группы";
 "Move" = "Переместить";
 "Choose an existing group or type a new name. Leave empty for Added by Hand." = "Выберите существующую группу или введите новое название. Оставьте пустым для «Добавлены вручную».";
+"UAE direct" = "ОАЭ напрямую";
+"Emirati sites go directly, the rest through the server." = "Сайты ОАЭ идут напрямую, остальное через сервер.";
+"Belarus direct" = "Беларусь напрямую";
+"Belarusian sites go directly, the rest through the server." = "Белорусские сайты идут напрямую, остальное через сервер.";
+"Cuba direct" = "Куба напрямую";
+"Cuban sites go directly, the rest through the server." = "Кубинские сайты идут напрямую, остальное через сервер.";
+"Iran direct" = "Иран напрямую";
+"Iranian sites go directly, the rest through the server." = "Иранские сайты идут напрямую, остальное через сервер.";
+"Saudi Arabia direct" = "Саудовская Аравия напрямую";
+"Saudi sites go directly, the rest through the server." = "Сайты Саудовской Аравии идут напрямую, остальное через сервер.";
+"Turkey direct" = "Турция напрямую";
+"Turkish sites go directly, the rest through the server." = "Турецкие сайты идут напрямую, остальное через сервер.";
+"Vietnam direct" = "Вьетнам напрямую";
+"Vietnamese sites go directly, the rest through the server." = "Вьетнамские сайты идут напрямую, остальное через сервер.";

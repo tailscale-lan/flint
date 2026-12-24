@@ -108,7 +108,15 @@ public static class Format
     {
         "all" => L.T("Everything through the server"),
         "lan-direct" => L.T("Local addresses direct"),
+        "ae-direct" => L.T("UAE direct"),
+        "by-direct" => L.T("Belarus direct"),
+        "cn-direct" => L.T("China direct"),
+        "cu-direct" => L.T("Cuba direct"),
+        "ir-direct" => L.T("Iran direct"),
         "ru-direct" => L.T("Russia direct"),
+        "sa-direct" => L.T("Saudi Arabia direct"),
+        "tr-direct" => L.T("Turkey direct"),
+        "vn-direct" => L.T("Vietnam direct"),
         _ => name,
     };
 
@@ -117,7 +125,15 @@ public static class Format
     {
         "all" => L.T("All traffic goes through the server."),
         "lan-direct" => L.T("The home network and local addresses go directly, the rest through the server."),
+        "ae-direct" => L.T("Emirati sites go directly, the rest through the server."),
+        "by-direct" => L.T("Belarusian sites go directly, the rest through the server."),
+        "cn-direct" => L.T("Chinese sites go directly, the rest through the server."),
+        "cu-direct" => L.T("Cuban sites go directly, the rest through the server."),
+        "ir-direct" => L.T("Iranian sites go directly, the rest through the server."),
         "ru-direct" => L.T("Russian sites go directly, the rest through the server."),
+        "sa-direct" => L.T("Saudi sites go directly, the rest through the server."),
+        "tr-direct" => L.T("Turkish sites go directly, the rest through the server."),
+        "vn-direct" => L.T("Vietnamese sites go directly, the rest through the server."),
         _ => L.N("Imported, %d rules", p.Rules),
     };
 }

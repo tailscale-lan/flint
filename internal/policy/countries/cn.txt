@@ -1,0 +1,28 @@
+# Sites of CN that neither its zones nor its GeoSite lists hold, one per line:
+# each stands for itself and everything under it. From the country bypass
+# rules of Anywhere (github.com/NodePassProject/Anywhere, GPL-3.0), 2026-07-08.
+4008823823.com
+71.am.com
+battle.net
+blizzard.com
+bulicdn2.com
+cloudglab.com
+cm.steampowered.com
+cn.download.nvidia.com
+config.ubnt.com
+dl.pinyuncloud.com
+dl.ubnt.com
+i.dell.com
+id6.com
+jstarkan.com
+klook.com
+maoyun.tv
+mrw.so
+onlinedown.com
+sevencdn.com
+steamserver.net
+tnkjmec.com
+udqqimg.com
+wmsjsteam.com
+xiaote.net
+zhangzs.com

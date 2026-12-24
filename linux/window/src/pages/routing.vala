@@ -265,7 +265,15 @@ public class Flint.PoliciesPage : Object, Flint.Page {
             return "flint-globe-symbolic";
         case "lan-direct":
             return "go-home-symbolic";
+        case "ae-direct":
+        case "by-direct":
+        case "cn-direct":
+        case "cu-direct":
+        case "ir-direct":
         case "ru-direct":
+        case "sa-direct":
+        case "tr-direct":
+        case "vn-direct":
             return "mail-forward-symbolic";
         default:
             return "text-x-generic-symbolic";
@@ -278,7 +286,16 @@ public class Flint.PoliciesPage : Object, Flint.Page {
             return "blue";
         case "lan-direct":
             return "teal";
+        case "cn-direct":
+            return "red";
+        case "ae-direct":
+        case "by-direct":
+        case "cu-direct":
+        case "ir-direct":
         case "ru-direct":
+        case "sa-direct":
+        case "tr-direct":
+        case "vn-direct":
             return "indigo";
         default:
             return "gray";

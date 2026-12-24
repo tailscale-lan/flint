@@ -100,7 +100,10 @@ menu of Windows and Linux (`internal/tray`).
 ## Layout
 
 - `internal/ingest` — what the user pastes → servers in mihomo's proxy shape.
-- `internal/policy` — routing policy documents.
+- `internal/policy` — routing policy documents, the built-in ones included: the
+  countries and their entries follow the country bypass of Anywhere
+  (`NodePassProject/Anywhere`), its sites that no GeoSite list holds are in
+  `countries/*.txt`.
 - `internal/compile` — server + policy → the config the core runs.
 - `internal/core` — mihomo inside a process.
 - `internal/cores` — the choice of core: the lines, downloads from this

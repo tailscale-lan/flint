@@ -79,7 +79,7 @@ func TestPolicyImport(t *testing.T) {
 		t.Fatalf("got %#v, %v", p, err)
 	}
 	names, _ := s.PolicyNames()
-	if strings.Join(names, ",") != "all,lan-direct,ru-direct,work" {
+	if strings.Join(names, ",") != "all,lan-direct,ae-direct,by-direct,cn-direct,cu-direct,ir-direct,ru-direct,sa-direct,tr-direct,vn-direct,work" {
 		t.Fatalf("got %v", names)
 	}
 	for name, text := range map[string]string{

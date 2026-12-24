@@ -1,0 +1,7 @@
+# Sites of RU that neither its zones nor its GeoSite lists hold, one per line:
+# each stands for itself and everything under it. From the country bypass
+# rules of Anywhere (github.com/NodePassProject/Anywhere, GPL-3.0), 2026-07-08.
+1018213540.rsc.cdn77.org
+receive-sentry.lmru.tech
+showip.net
+yandexwebcache.org

@@ -216,7 +216,15 @@ func policyTitle(_ name: String) -> String {
     switch name {
     case "all": return L("Everything through the server")
     case "lan-direct": return L("Local addresses direct")
+    case "ae-direct": return L("UAE direct")
+    case "by-direct": return L("Belarus direct")
+    case "cn-direct": return L("China direct")
+    case "cu-direct": return L("Cuba direct")
+    case "ir-direct": return L("Iran direct")
     case "ru-direct": return L("Russia direct")
+    case "sa-direct": return L("Saudi Arabia direct")
+    case "tr-direct": return L("Turkey direct")
+    case "vn-direct": return L("Vietnam direct")
     default: return name
     }
 }

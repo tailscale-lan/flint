@@ -64,7 +64,8 @@ public sealed class RoutingPage : IPage
     {
         "all" => ("", Tint.Blue),
         "lan-direct" => ("", Tint.Teal),
-        "ru-direct" => ("", Tint.Indigo),
+        "cn-direct" => ("", Tint.Red),
+        "ae-direct" or "by-direct" or "cu-direct" or "ir-direct" or "ru-direct" or "sa-direct" or "tr-direct" or "vn-direct" => ("", Tint.Indigo),
         _ => ("", Tint.Gray),
     };
 

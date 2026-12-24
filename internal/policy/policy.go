@@ -3,10 +3,13 @@
 package policy
 
 import (
-	"github.com/oviron/flint/internal/say"
+	"embed"
 	"net/netip"
 	"regexp"
+	"slices"
 	"strings"
+
+	"github.com/oviron/flint/internal/say"
 )
 
 // The three places a rule can send a connection. Proxy stands for whichever
@@ -23,13 +26,11 @@ type Policy struct {
 	Rules []string
 }
 
-// Built-in policies, by name.
-var builtin = map[string]string{
-	"all": "MATCH,PROXY\n",
-	// Private ranges are listed rather than taken from a GeoIP base, so the
-	// policy works before any base is downloaded. It applies to connections
-	// that reached the core: the system routes most LAN traffic past it.
-	"lan-direct": `IP-CIDR,10.0.0.0/8,DIRECT
+// local are the rules of the home network and local addresses. Private ranges
+// are listed rather than taken from a GeoIP base, so they work before any
+// base is downloaded. They apply to connections that reached the core: the
+// system routes most LAN traffic past it.
+const local = `IP-CIDR,10.0.0.0/8,DIRECT
 IP-CIDR,172.16.0.0/12,DIRECT
 IP-CIDR,192.168.0.0/16,DIRECT
 IP-CIDR,169.254.0.0/16,DIRECT
@@ -37,40 +38,82 @@ IP-CIDR,127.0.0.0/8,DIRECT
 IP-CIDR6,fc00::/7,DIRECT
 IP-CIDR6,fe80::/10,DIRECT
 IP-CIDR6,::1/128,DIRECT
-MATCH,PROXY
-`,
-	// Russian sites go out directly, everything else through the server: the
-	// .ru and .рф zones and the lists of Russian services. No .su: blocked
-	// sites live there too.
-	"ru-direct": `IP-CIDR,10.0.0.0/8,DIRECT
-IP-CIDR,172.16.0.0/12,DIRECT
-IP-CIDR,192.168.0.0/16,DIRECT
-IP-CIDR,169.254.0.0/16,DIRECT
-IP-CIDR,127.0.0.0/8,DIRECT
-IP-CIDR6,fc00::/7,DIRECT
-IP-CIDR6,fe80::/10,DIRECT
-IP-CIDR6,::1/128,DIRECT
-DOMAIN-SUFFIX,ru,DIRECT
-DOMAIN-SUFFIX,xn--p1ai,DIRECT
-GEOSITE,category-bank-ru,DIRECT
-GEOSITE,category-gov-ru,DIRECT
-GEOSITE,category-medicine-ru,DIRECT
-GEOSITE,category-ecommerce-ru,DIRECT
-GEOSITE,category-retail-ru,DIRECT
-GEOSITE,category-media-ru,DIRECT
-GEOSITE,category-entertainment-ru,DIRECT
-GEOSITE,category-travel-ru,DIRECT
-GEOSITE,yandex,DIRECT
-GEOSITE,mailru,DIRECT
-GEOSITE,vk,DIRECT
-GEOSITE,rutube,DIRECT
-GEOSITE,category-ru,DIRECT
-MATCH,PROXY
-`,
+`
+
+// A country whose sites go out directly, everything else through the server.
+// The countries and what each holds follow the country bypass of Anywhere
+// (github.com/NodePassProject/Anywhere): the zones, the sites, and the
+// addresses in the country for what connects to a bare address.
+type country struct {
+	code string
+	// zones are the top-level domains, sites the GeoSite lists.
+	zones, sites []string
+}
+
+var countries = []country{
+	{code: "ae", zones: []string{"ae"}},
+	{code: "by", zones: []string{"by"}},
+	// .cn, .中国 and .中國.
+	{code: "cn", zones: []string{"cn", "xn--fiqs8s", "xn--fiqz9s"}, sites: []string{"cn"}},
+	{code: "cu", zones: []string{"cu"}},
+	// .ir and .ایران.
+	{code: "ir", zones: []string{"ir", "xn--mgba3a4f16a"}, sites: []string{"category-ir"}},
+	// After .yandex: .москва, .онлайн, .сайт, .орг, .дети, .рус and .рф.
+	{code: "ru", zones: []string{
+		"ru", "su", "moscow", "psk", "tatar", "yandex", "xn--80adxhks", "xn--80asehdb",
+		"xn--80aswg", "xn--c1avg", "xn--d1acj3b", "xn--p1acf", "xn--p1ai",
+	}, sites: []string{
+		"category-bank-ru", "category-gov-ru", "category-medicine-ru", "category-ecommerce-ru",
+		"category-retail-ru", "category-media-ru", "category-entertainment-ru", "category-travel-ru",
+		"yandex", "mailru", "vk", "rutube", "category-ru",
+	}},
+	{code: "sa", zones: []string{"sa"}},
+	{code: "tr", zones: []string{"tr"}},
+	{code: "vn", zones: []string{"vn"}},
+}
+
+// moreSites holds, for a country, the sites its GeoSite lists do not.
+//
+//go:embed countries/*.txt
+var moreSites embed.FS
+
+func (c country) name() string { return c.code + "-direct" }
+
+func (c country) text() string {
+	var b strings.Builder
+	b.WriteString(local)
+	for _, zone := range c.zones {
+		b.WriteString("DOMAIN-SUFFIX," + zone + ",DIRECT\n")
+	}
+	more, _ := moreSites.ReadFile("countries/" + c.code + ".txt")
+	for _, site := range strings.Split(string(more), "\n") {
+		if site != "" && site[0] != '#' {
+			b.WriteString("DOMAIN-SUFFIX," + site + ",DIRECT\n")
+		}
+	}
+	for _, list := range c.sites {
+		b.WriteString("GEOSITE," + list + ",DIRECT\n")
+	}
+	b.WriteString("GEOIP," + c.code + ",DIRECT\nMATCH,PROXY\n")
+	return b.String()
+}
+
+// Built-in policies: their documents by name, and the names in the order to
+// show them.
+var builtin, builtinNames = builtins()
+
+func builtins() (map[string]string, []string) {
+	texts := map[string]string{"all": "MATCH,PROXY\n", "lan-direct": local + "MATCH,PROXY\n"}
+	names := []string{"all", "lan-direct"}
+	for _, c := range countries {
+		texts[c.name()] = c.text()
+		names = append(names, c.name())
+	}
+	return texts, names
 }
 
 // BuiltinNames lists the built-in policies in the order to show them.
-func BuiltinNames() []string { return []string{"all", "lan-direct", "ru-direct"} }
+func BuiltinNames() []string { return slices.Clone(builtinNames) }
 
 // Builtin returns a built-in policy.
 func Builtin(name string) (Policy, bool) {
