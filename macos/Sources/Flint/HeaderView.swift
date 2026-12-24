@@ -209,7 +209,10 @@ final class HeaderView: NSView {
 
         button.bezelStyle = .push
         button.controlSize = .large
+        // The size is in the SDK of macOS 26, which comes with Swift 6.2.
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) { button.controlSize = .extraLarge }
+        #endif
         button.target = self
         button.action = #selector(toggle)
         button.setContentHuggingPriority(.required, for: .horizontal)
