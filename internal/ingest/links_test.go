@@ -2,6 +2,7 @@ package ingest
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"net/url"
 	"reflect"
 	"strings"
@@ -338,5 +339,65 @@ func TestRefusalInRussian(t *testing.T) {
 	reason := refused[0].Reason
 	if !strings.Contains(reason, "транспорт «quic» не поддерживается") || !strings.Contains(reason, "неподдерживаемые параметры: foo") {
 		t.Fatalf("reason: %s", reason)
+	}
+}
+
+// splitLink is a link whose download goes through a server of its own, with
+// the fields panels write.
+func splitLink(security, download string) string {
+	return "vless://u@up.example:443?type=xhttp&path=%2Fup&host=up-host.example&mode=auto&" + security + "&extra=" +
+		url.QueryEscape(`{"noGRPCHeader":false,"xPaddingBytes":"100-1000","scMaxEachPostBytes":1000000,"scMinPostsIntervalMs":30,"scStreamUpServerSecs":"20-80","downloadSettings":`+download+`}`) + "#split"
+}
+
+func TestXHTTPDownloadSettings(t *testing.T) {
+	pool := map[string]any{
+		"max-concurrency": "16-32", "max-connections": "0", "c-max-reuse-times": "0",
+		"h-max-request-times": "600-900", "h-max-reusable-secs": "1800-3000", "h-keep-alive-period": 0,
+	}
+	leg := func(link string) map[string]any {
+		t.Helper()
+		s := mustParse(t, link)
+		// The helper takes it as it comes over its socket.
+		raw, _ := json.Marshal(s)
+		var back Server
+		if err := json.Unmarshal(raw, &back); err != nil {
+			t.Fatal(err)
+		}
+		if err := Check(back); err != nil {
+			t.Fatal(err)
+		}
+		return s.Proxy["xhttp-opts"].(map[string]any)["download-settings"].(map[string]any)
+	}
+	const upTLS = "security=tls&sni=up-sni.example&fp=firefox&alpn=h2"
+	got := leg(splitLink(upTLS, `{"address":"down.example","port":8443,"network":"xhttp","security":"tls","tlsSettings":{"alpn":["h2"],"show":false,"serverName":"down-sni.example","fingerprint":"chrome","allowInsecure":false},"xhttpSettings":{"path":"/down"}}`))
+	want := map[string]any{
+		"server": "down.example", "port": 8443, "tls": true, "servername": "down-sni.example",
+		"client-fingerprint": "chrome155", "alpn": []string{"h2"}, "skip-cert-verify": false, "name-cert-verify": "",
+		"reality-opts": map[string]any{"public-key": ""},
+		// No host said: the name of its own certificate, not the upload's host.
+		"path": "/down", "host": "down-sni.example", "reuse-settings": pool,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got  %v\nwant %v", got, want)
+	}
+	// Nothing of a REALITY upload is left to a leg with no security.
+	got = leg(splitLink("security=reality&pbk=K&sni=up-sni.example&fp=chrome", `{"address":"down.example","port":80,"network":"xhttp","security":"none","xhttpSettings":{"path":"/d","host":"h.example","extra":{"xPaddingBytes":"5-9"}}}`))
+	if got["tls"] != false || got["client-fingerprint"] != "" || got["reality-opts"].(map[string]any)["public-key"] != "" || got["servername"] != "down.example" || got["host"] != "h.example" || got["x-padding-bytes"] != "5-9" {
+		t.Errorf("no security: %v", got)
+	}
+	for download, wantErr := range map[string]string{
+		`{"port":443,"network":"xhttp"}`:                                                                         "address",
+		`{"address":"a.example","network":"xhttp"}`:                                                              "port",
+		`{"address":"a.example","port":443,"network":"ws"}`:                                                      "transport",
+		`{"address":"a.example","port":443,"network":"xhttp","sockopt":{"mark":1}}`:                              "sockopt",
+		`{"address":"a.example","port":443,"network":"xhttp","xhttpSettings":{"extra":{"downloadSettings":{}}}}`: "downloadSettings",
+	} {
+		if _, err := Parse(splitLink(upTLS, download)); err == nil || !strings.Contains(err.Error(), wantErr) {
+			t.Errorf("%s: %v, want an error with %q", download, err, wantErr)
+		}
+	}
+	one := strings.Replace(splitLink(upTLS, `{"address":"a.example","port":443,"network":"xhttp"}`), "mode=auto", "mode=stream-one", 1)
+	if _, err := Parse(one); err == nil || !strings.Contains(err.Error(), "stream-one") {
+		t.Errorf("stream-one: %v", err)
 	}
 }

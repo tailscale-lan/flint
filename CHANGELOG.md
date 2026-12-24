@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- All systems: XHTTP servers with a separate download (`downloadSettings`) import, and the settings only a server reads, such as `scStreamUpServerSecs`, no longer refuse a link. Such a server cannot be copied as a link yet.
 - All systems: the built-in core is now `full` (`oviron/mihomo` `v1.19.35-full.5`), which is `compat` plus the fork's Xray client features; `compat` is a download of the release, as `mainline` is. Whoever never chose a core moves to `full`.
 - All systems: a copy built by hand carries all three cores, so each can be chosen there; it could run only the built-in one before.
 

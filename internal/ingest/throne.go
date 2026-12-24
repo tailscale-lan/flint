@@ -123,72 +123,7 @@ func xrayVless(o *object) map[string]any {
 	}
 
 	st := o.obj("streamSettings")
-	fingerprint := func(t *object, fallback string) string {
-		name := t.str("fingerprint")
-		if name == "" {
-			return fallback
-		}
-		mapped, ok := mapFingerprint(name)
-		if !ok {
-			t.fail("fingerprint", say.Errorf("fingerprint %q has no known counterpart in the core", name))
-		}
-		return mapped
-	}
-	switch sec := st.str("security"); sec {
-	case "reality":
-		r := st.obj("realitySettings")
-		p["tls"] = true
-		p["servername"] = r.str("serverName")
-		fp := fingerprint(r, fingerprints["chrome"])
-		p["client-fingerprint"] = fp
-		key := r.str("password")
-		if key == "" && r.has("publicKey") {
-			key = r.str("publicKey")
-		}
-		if key == "" {
-			r.fail("publicKey", say.New("a REALITY profile needs the public key"))
-		}
-		opts := map[string]any{"public-key": key}
-		if sid := r.strOrInt("shortId"); sid != "" {
-			opts["short-id"] = sid
-		}
-		if carriesMLKEM[fp] {
-			opts["support-x25519mlkem768"] = true
-		}
-		p["reality-opts"] = opts
-		// The path of the first request to the cover site and Xray's debug flag;
-		// neither changes the tunnel the core opens.
-		if r.has("spiderX") {
-			r.str("spiderX")
-		}
-		if r.has("show") {
-			r.boolean("show")
-		}
-	case "tls":
-		t := st.obj("tlsSettings")
-		p["tls"] = true
-		if sni := t.str("serverName"); sni != "" {
-			p["servername"] = sni
-		}
-		if fp := fingerprint(t, ""); fp != "" {
-			p["client-fingerprint"] = fp
-		}
-		if alpn := t.strs("alpn"); len(alpn) > 0 {
-			p["alpn"] = alpn
-		}
-		if t.has("allowInsecure") && t.boolean("allowInsecure") {
-			p["skip-cert-verify"] = true
-		}
-		if names := t.str("verifyPeerCertByName"); names != "" {
-			if strings.Contains(names, ",") {
-				t.fail("verifyPeerCertByName", say.New("the core checks the certificate against one name, this profile lists several"))
-			}
-			p["name-cert-verify"] = names
-		}
-	case "", "none":
-	default:
-		st.fail("security", say.Errorf("security %q is not supported", sec))
-	}
+	xraySecurity(st, p)
 
 	switch network := st.str("network"); network {
 	case "xhttp":
@@ -274,6 +209,80 @@ func xrayVless(o *object) map[string]any {
 	return p
 }
 
+// xraySecurity reads the TLS or REALITY side of streamSettings into p.
+func xraySecurity(st *object, p map[string]any) {
+	fingerprint := func(t *object, fallback string) string {
+		name := t.str("fingerprint")
+		if name == "" {
+			return fallback
+		}
+		mapped, ok := mapFingerprint(name)
+		if !ok {
+			t.fail("fingerprint", say.Errorf("fingerprint %q has no known counterpart in the core", name))
+		}
+		return mapped
+	}
+	switch sec := st.str("security"); sec {
+	case "reality":
+		r := st.obj("realitySettings")
+		p["tls"] = true
+		p["servername"] = r.str("serverName")
+		fp := fingerprint(r, fingerprints["chrome"])
+		p["client-fingerprint"] = fp
+		key := r.str("password")
+		if key == "" && r.has("publicKey") {
+			key = r.str("publicKey")
+		}
+		if key == "" {
+			r.fail("publicKey", say.New("a REALITY profile needs the public key"))
+		}
+		opts := map[string]any{"public-key": key}
+		if sid := r.strOrInt("shortId"); sid != "" {
+			opts["short-id"] = sid
+		}
+		if carriesMLKEM[fp] {
+			opts["support-x25519mlkem768"] = true
+		}
+		p["reality-opts"] = opts
+		// The path of the first request to the cover site and Xray's debug flag;
+		// neither changes the tunnel the core opens.
+		if r.has("spiderX") {
+			r.str("spiderX")
+		}
+		if r.has("show") {
+			r.boolean("show")
+		}
+	case "tls":
+		t := st.obj("tlsSettings")
+		p["tls"] = true
+		// Xray's debug flag, as under REALITY.
+		if t.has("show") {
+			t.boolean("show")
+		}
+		if sni := t.str("serverName"); sni != "" {
+			p["servername"] = sni
+		}
+		if fp := fingerprint(t, ""); fp != "" {
+			p["client-fingerprint"] = fp
+		}
+		if alpn := t.strs("alpn"); len(alpn) > 0 {
+			p["alpn"] = alpn
+		}
+		if t.has("allowInsecure") && t.boolean("allowInsecure") {
+			p["skip-cert-verify"] = true
+		}
+		if names := t.str("verifyPeerCertByName"); names != "" {
+			if strings.Contains(names, ",") {
+				t.fail("verifyPeerCertByName", say.New("the core checks the certificate against one name, this profile lists several"))
+			}
+			p["name-cert-verify"] = names
+		}
+	case "", "none":
+	default:
+		st.fail("security", say.Errorf("security %q is not supported", sec))
+	}
+}
+
 var xhttpExtra = map[string]string{
 	"xPaddingBytes":        "x-padding-bytes",
 	"xPaddingObfsMode":     "x-padding-obfs-mode",
@@ -287,6 +296,17 @@ var xhttpExtra = map[string]string{
 	"scMaxEachPostBytes":   "sc-max-each-post-bytes",
 	"scMinPostsIntervalMs": "sc-min-posts-interval-ms",
 	"noGRPCHeader":         "no-grpc-header",
+}
+
+// serverExtra are the keys of extra only the server side of Xray reads. A
+// panel writes them into the links it gives out; to a client they mean nothing.
+var serverExtra = []string{"scStreamUpServerSecs", "scMaxBufferedPosts", "noSSEHeader", "serverMaxHeaderBytes"}
+
+// paddingDefaults are the keys of extra both legs of a split connection use,
+// under the core's names, with what Xray takes for one that is not set.
+var paddingDefaults = map[string]any{
+	"x-padding-bytes": "100-1000", "x-padding-obfs-mode": false, "x-padding-key": "",
+	"x-padding-header": "", "x-padding-placement": "", "x-padding-method": "",
 }
 
 // zeroMeansDefault are the keys of extra a zero leaves at Xray's default.
@@ -365,6 +385,14 @@ var xmuxKeys = map[string]string{
 }
 
 func xhttpOpts(x *object) map[string]any {
+	opts, _ := xhttpLeg(x, false)
+	return opts
+}
+
+// xhttpLeg reads xhttpSettings: of the connection, or of the download leg
+// alone, which has no download leg of its own. It returns extra too, nil
+// when there is none.
+func xhttpLeg(x *object, download bool) (map[string]any, *object) {
 	opts := map[string]any{}
 	path := x.str("path")
 	if path == "" {
@@ -384,8 +412,9 @@ func xhttpOpts(x *object) map[string]any {
 		"h-max-reusable-secs": "1800-3000",
 		"h-keep-alive-period": 0,
 	}
+	var e *object
 	if _, ok := x.get("extra"); ok {
-		e := x.obj("extra")
+		e = x.obj("extra")
 		// Throne repeats host and mode inside extra.
 		same := func(key, top string) string {
 			if !e.has(key) {
@@ -420,6 +449,11 @@ func xhttpOpts(x *object) map[string]any {
 				v = canonicalRange(v)
 			}
 			opts[to] = v
+		}
+		for _, key := range serverExtra {
+			if e.has(key) {
+				e.scalar(key)
+			}
 		}
 		if e.has("xmux") {
 			m := e.obj("xmux")
@@ -456,7 +490,80 @@ func xhttpOpts(x *object) map[string]any {
 		opts["mode"] = mode
 	}
 	opts["reuse-settings"] = reuse
-	return opts
+	if e != nil && !download {
+		if v, ok := e.get("downloadSettings"); ok && v != nil {
+			if mode == "stream-one" {
+				e.fail("downloadSettings", say.New("the mode stream-one has no separate download"))
+			}
+			opts["download-settings"] = downloadSettings(e.obj("downloadSettings"), opts)
+		}
+	}
+	return opts, e
+}
+
+// downloadSettings reads the download leg of a split connection: a server, its
+// security and its xhttpSettings, whole in themselves. In Xray the leg takes
+// nothing from the upload one, while the core fills in from it whatever is
+// not said, so everything is said, the empty and the false too.
+func downloadSettings(d *object, upload map[string]any) map[string]any {
+	server, port := d.str("address"), d.num("port")
+	if server == "" {
+		d.fail("address", say.New("is missing"))
+	}
+	if !validPort(port) {
+		d.fail("port", say.Errorf("server port %v is not a port", port))
+	}
+	switch network := d.str("network"); network {
+	case "xhttp", "splithttp":
+	default:
+		d.fail("network", say.Errorf("transport %q is not supported", network))
+	}
+	out := map[string]any{
+		"tls": false, "servername": server, "client-fingerprint": "", "alpn": []string{},
+		"skip-cert-verify": false, "name-cert-verify": "",
+		// With no key the core uses no REALITY.
+		"reality-opts": map[string]any{"public-key": ""},
+	}
+	xraySecurity(d, out)
+	if out["servername"] == "" {
+		out["servername"] = server
+	}
+	out["server"], out["port"] = server, port
+
+	// "splithttp" is what Xray called XHTTP first.
+	settings := "xhttpSettings"
+	if !d.has(settings) && d.has("splithttpSettings") {
+		settings = "splithttpSettings"
+	}
+	x := newObject(d.at(settings), map[string]any{})
+	if d.has(settings) {
+		x = d.obj(settings)
+	}
+	// The mode, and the keys of extra about posts, are the upload's to
+	// decide: Xray does not read them here either.
+	leg, _ := xhttpLeg(x, true)
+	out["path"], out["reuse-settings"] = leg["path"], leg["reuse-settings"]
+	// With no host Xray sends the name of the certificate, else the address;
+	// the core would send the upload's.
+	out["host"], _ = leg["host"].(string)
+	if out["host"] == "" {
+		out["host"] = out["servername"]
+	}
+	// Padding is said only where the legs differ: a core that is not the
+	// built-in one knows it for the whole connection alone.
+	for key, missing := range paddingDefaults {
+		up, down := upload[key], leg[key]
+		if up == nil {
+			up = missing
+		}
+		if down == nil {
+			down = missing
+		}
+		if up != down {
+			out[key] = down
+		}
+	}
+	return out
 }
 
 func singTLS(o *object, p map[string]any) {
@@ -708,6 +815,18 @@ var allowed = map[string]any{
 			"max-concurrency": nil, "max-connections": nil, "c-max-reuse-times": nil,
 			"h-max-request-times": nil, "h-max-reusable-secs": nil, "h-keep-alive-period": nil,
 		},
+		"download-settings": map[string]any{
+			"server": nil, "port": nil, "tls": nil, "servername": nil, "alpn": nil,
+			"client-fingerprint": nil, "skip-cert-verify": nil, "name-cert-verify": nil,
+			"reality-opts": map[string]any{"public-key": nil, "short-id": nil, "support-x25519mlkem768": nil},
+			"path":         nil, "host": nil,
+			"x-padding-bytes": nil, "x-padding-obfs-mode": nil, "x-padding-key": nil,
+			"x-padding-header": nil, "x-padding-placement": nil, "x-padding-method": nil,
+			"reuse-settings": map[string]any{
+				"max-concurrency": nil, "max-connections": nil, "c-max-reuse-times": nil,
+				"h-max-request-times": nil, "h-max-reusable-secs": nil, "h-keep-alive-period": nil,
+			},
+		},
 	},
 }
 
@@ -726,6 +845,11 @@ func Check(s Server) error {
 	}
 	if !validPort(s.Proxy["port"]) {
 		return say.Errorf("server port %v is not a port", s.Proxy["port"])
+	}
+	if opts, ok := s.Proxy["xhttp-opts"].(map[string]any); ok {
+		if leg, ok := opts["download-settings"].(map[string]any); ok && !validPort(leg["port"]) {
+			return say.Errorf("server port %v is not a port", leg["port"])
+		}
 	}
 	return checkKeys("", s.Proxy, allowed)
 }

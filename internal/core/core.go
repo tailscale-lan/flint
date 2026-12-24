@@ -23,6 +23,7 @@ import (
 	"github.com/metacubex/mihomo/tunnel/statistic"
 
 	"github.com/oviron/flint/internal/compile"
+	"github.com/oviron/flint/internal/cores"
 	"github.com/oviron/flint/internal/helper"
 	"github.com/oviron/flint/internal/say"
 )
@@ -59,6 +60,32 @@ func Apply(homeDir string, config []byte) error {
 // lacks the name gets the one it was made from, chrome, and says so in its
 // log. A name with no such counterpart is left for the core to refuse.
 func adaptFingerprint(proxy map[string]any) {
+	// The download leg of XHTTP names a fingerprint of its own.
+	if opts, ok := proxy["xhttp-opts"].(map[string]any); ok {
+		if leg, ok := opts["download-settings"].(map[string]any); ok {
+			adaptName(leg, proxy["name"])
+			warnPadding(leg, proxy["name"])
+		}
+	}
+	adaptName(proxy, proxy["name"])
+}
+
+// warnPadding says in the log that this core pads the download leg as the
+// upload one where the server asked for another padding: only the full line
+// tells them apart.
+func warnPadding(leg map[string]any, server any) {
+	if cores.Self().Line == cores.Full {
+		return
+	}
+	for key := range leg {
+		if strings.HasPrefix(key, "x-padding-") {
+			log.Warnln("[Flint] this core has no separate padding for the download of %v; choose the full core", server)
+			return
+		}
+	}
+}
+
+func adaptName(proxy map[string]any, server any) {
 	name, _ := proxy["client-fingerprint"].(string)
 	if name == "" || name == "none" || knownFingerprint(name) {
 		return
@@ -66,7 +93,7 @@ func adaptFingerprint(proxy map[string]any) {
 	base := strings.TrimRight(name, "0123456789")
 	if base != name && knownFingerprint(base) {
 		proxy["client-fingerprint"] = base
-		log.Warnln("[Flint] this core has no fingerprint %s; %v uses %s", name, proxy["name"], base)
+		log.Warnln("[Flint] this core has no fingerprint %s; %v uses %s", name, server, base)
 	}
 }
 
